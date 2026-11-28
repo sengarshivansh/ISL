@@ -141,6 +141,30 @@ Both main models trained for 20 epochs in parallel on 2 × T4 (B0 ~7.9 h, FaST ~
   - finish the B1_speedaug and FaST_noaug ablations, which resume from `last.pt`;
   - run the face-region runs.
 
+## v2 ablation: face vs speed (Kaggle run 3, 29 Nov 2026)
+
+| Model | Face | Multi-rate + speed aug | BLEU-4 | chrF | BLEU-4 @2× | Kept at 2× | Question recall | Negation recall |
+|---|---|---|---|---|---|---|---|---|
+| B0 | – | – | 1.80 | 16.90 | 1.53 | 85 % | 27 % | 42 % |
+| B1_speedaug | – | ✓ | 1.91 | 16.95 | 1.66 | 87 % | 27 % | 47 % |
+| FaST_noaug | ✓ | multi-rate only | **2.21** | **17.63** | 1.69 | 76 % | 35 % | 55 % |
+| **FaST** | ✓ | ✓ | 2.07 | 17.20 | **1.96** | **95 %** | 35 % | 55 % |
+
+Paired bootstrap, 1,000 rounds (`runs/runs_v2/significance_factorial.json`):
+- **The face is the main gain.**
+  - B1 → FaST: +0.16 BLEU-4 at 1× (p = 0.02) and +0.30 at 2× (p < 0.001).
+  - B0 → FaST_noaug: +0.41 at 1× (p < 0.001).
+- **Multi-rate + augmentation alone** (B0 → B1): +0.11, not significant (p = 0.11).
+- **Augmentation is a trade-off.**
+  - It costs 0.14 BLEU-4 at 1× (p = 0.03).
+  - It gains 0.27 at 2× (p = 0.001) and 1.75 chrF.
+- **Interaction:** the face without augmentation is fragile at 2× (it keeps 76 %). Face plus augmentation keeps 95 %.
+- **Question/negation recall gain comes from the face:** B1 matches B0 on questions.
+- **Next run:**
+  - FaST_concat (gate vs concat);
+  - F_mouth / F_eyes / F_eyebrows / F_head (which region);
+  - a second seed of B0 and FaST.
+
 ## Next (needs the iSign data)
 
 1. Fix the Hugging Face login: `hf auth login`, or set `HF_TOKEN` in Colab secrets.

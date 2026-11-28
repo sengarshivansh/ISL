@@ -4,6 +4,8 @@
 Model & BLEU-4 & $\Delta$ & chrF & ROUGE-L & B4@1.5$\times$ & B4@2$\times$ & Question & Negation \\
 \midrule
 Body + hands (baseline) & 1.80 & +0.0\% & 16.90 & 13.64 & 1.81 & 1.53 & 94.35 & 85.78 \\
++ speed aug, multi-rate & 1.91 & +5.9\% & 16.95 & 13.54 & 1.78 & 1.66 & 94.82 & 83.06 \\
+FaST w/o speed aug & 2.21 & +22.9\% & 17.63 & 14.87 & 2.09 & 1.69 & 95.40 & 86.42 \\
 \textbf{FaST-ISL (full)} & 2.07 & +14.9\% & 17.20 & 14.26 & 2.09 & 1.96 & 94.82 & 86.27 \\
 \bottomrule\end{tabular}
 \caption{Main results and ablations on the iSign test split (signer-video disjoint). $\Delta$: relative BLEU-4 change over the body + hands baseline. B4@k$\times$: BLEU-4 when the test clips are replayed k times faster.}

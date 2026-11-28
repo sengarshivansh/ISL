@@ -35,7 +35,10 @@ merges sentences as soon as signing speeds up. On
 the iSign benchmark, \fast{} improves BLEU-4 from 1.80 to 2.07 (+15\% relative, $p<0.01$) over a
 body+hands baseline with the same decoder, keeps 95\% of its BLEU-4 when signing is twice as
 fast (baseline: 85\%), and recovers more of the question and negation forms (recall 35\% vs.\ 27\% and
-55\% vs.\ 42\%). A region
+55\% vs.\ 42\%). A factorial ablation separates the two additions: the face stream gives the
+consistent gain (+0.16 BLEU-4 at normal speed and +0.30 at 2$\times$ over a speed-augmented
+body+hands model), while speed augmentation trades a small loss at normal speed for robustness, and
+only helps once the face stream is present. A region
 ablation shows that \todo{region} carries most of the benefit. The full system runs at \todo{fps} on
 a laptop CPU with \todo{ms}~ms model latency per sentence. Code, configs and the demo are released.
 \end{abstract}
@@ -228,22 +231,43 @@ bootstrap over the 5{,}325 test clips (1{,}000 resamples) gives a BLEU-4 gain of
 $[0.11, 0.43]$, $p=0.001$) and a chrF gain of $+0.30$ ($[0.13, 0.46]$, $p<0.001$). Both systems exceed
 the 1.47 BLEU-4 of the original iSign pose baseline \citep{joshi2024isign}, but remain far below the best
 shared-task systems, so these are gains over a matched baseline, not a new state of the art. \fast{}
-differs from B0 in both the face stream and the speed-robust encoder;
-\todo{B1 (speed only) separates the two: FaST vs B1 = face, B1 vs B0 = speed robustness.}
+differs from B0 in both the face stream and the speed-robust encoder, so two further runs separate
+them (Table~\ref{tab:main}): B1 adds only the multi-rate encoder and speed augmentation, and
+\fast{}~w/o~aug adds the face stream and multi-rate encoder without augmentation.
+
+\emph{The face stream is the main source of the gain.} With the encoder and augmentation held fixed
+(B1 vs.\ \fast{}), adding the face raises BLEU-4 by $+0.16$ at normal speed (95\% CI $[0.00, 0.33]$,
+$p=0.02$; chrF $+0.24$, $p=0.003$) and by $+0.30$ at 2$\times$ ($[0.14, 0.47]$, $p<0.001$). Without
+augmentation the face gain over B0 is even larger at normal speed: \fast{}~w/o~aug reaches 2.21 BLEU-4
+($+0.41$, $[0.25, 0.57]$, $p<0.001$), the best normal-speed score in our study. The multi-rate encoder
+and augmentation alone (B0 vs.\ B1) give only $+0.11$ BLEU-4, which is not significant ($p=0.11$).
+
+\emph{Speed augmentation is a trade-off.} Removing it from \fast{} improves normal-speed BLEU-4 by
+0.14 (95\% CI $[-0.01, 0.29]$, $p=0.03$) and chrF by 0.43 ($p<0.001$), but at
+2$\times$ the augmented model is clearly better ($+0.27$ BLEU-4, $[0.09, 0.45]$, $p=0.001$; $+1.75$
+chrF). We keep augmentation in the full system because the demo targets fast, natural signing; a
+deployment that only sees normal-speed signing should drop it.
 
 \paragraph{Which facial region matters?} \todo{Compare F-mouth, F-eyes, F-eyebrows, F-head; relate to
 \citet{pham2025facial} (mouth most informative for recognition).}
 
 \paragraph{Fast signing.} At 2$\times$ speed the baseline keeps 85\% of its BLEU-4 (1.53) while
 \fast{} keeps 95\% (1.96); at 1.5$\times$ neither loses accuracy. The gap at 2$\times$ is larger than at
-normal speed: $+0.43$ BLEU-4 (95\% CI $[0.27, 0.59]$) and $+2.22$ chrF ($[2.03, 2.41]$), both $p<0.001$.
+normal speed: $+0.43$ BLEU-4 (95\% CI $[0.27, 0.59]$) and $+2.22$ chrF ($[2.03, 2.41]$), both $p<0.001$. The
+ablation shows an interaction between the face and augmentation. Augmentation alone barely changes
+robustness (B1 keeps 87\% at 2$\times$, B0 85\%), and the face stream alone makes it worse
+(\fast{}~w/o~aug keeps only 76\%, falling from 2.21 to 1.69). Only the combination keeps 95\%. A
+likely reason is that facial cues (mouthing, brow movement) are short events that disappear when frames
+are dropped, unless the model has seen sped-up faces during training.
 
 \paragraph{Non-manual grammar.} Question and negation \emph{accuracy} barely moves (94.3$\to$94.8\%
 and 85.8$\to$86.3\%) because most test sentences are neither, so always predicting a statement already
 scores high. \emph{Recall} is more telling: \fast{} produces a question for 35\% of the 169 question
 references (baseline 27\%) and a negation for 55\% of the 530 negated references (baseline 42\%), and
-BLEU-4 on the question subset rises from 0.85 to 1.19. \todo{Confirm against B1, and add examples where
-FaST gets the question form right and B0 does not.}
+BLEU-4 on the question subset rises from 0.85 to 1.19. This gain comes from the face, not from
+augmentation: B1 has the same question recall as B0 (27\%) and a smaller negation gain (47\%), while
+both face models reach 35\% and 55\%. \todo{Add examples where FaST gets the question form right
+and B0 does not.}
 
 \paragraph{Gate behaviour.} \todo{Mean gate value per frame; is it higher on question/negation
 sentences?}
