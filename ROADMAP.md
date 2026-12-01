@@ -46,14 +46,13 @@ Full analysis: `RESEARCH_GAP_ANALYSIS.md`. The latest check covered all 24 paper
 | 8 | Colab GPU training notebook | `colab/train_fastisl.ipynb` | Needs iSign keypoints on Drive | ✅ done |
 | 9 | Paper draft (ACL format): intro, related work, method, experimental setup; result tables left as TODO | `paper/` | No | ✅ done |
 | 6b | Learned sentence-boundary detector (fast and no-pause signing) | `islt/boundary.py` | Tested on synthetic; iSign run in Colab | ✅ done |
-| 10 | **Real experiments** → fill tables → final paper | results, figures | **Yes** | 🔒 blocked: see below |
+| 10 | **Real experiments** → fill tables → final paper | results, figures | **Yes** | 🔄 in progress: six models complete; see Kaggle runs below |
 
-### Blocker for step 10
+### Data access for step 10
 
-The iSign dataset on Hugging Face is gated, and the HF token stored on this Mac is **invalid** (401). To unblock, do one of these:
-
-- **On the Mac:** run `! .venv/bin/hf auth login --force` with a token from huggingface.co/settings/tokens. Your account must have accepted the iSign terms.
-- **On Colab (recommended, no 170 GB download on home internet):** run `colab/isign_convert_poses.ipynb` with `HF_TOKEN` set in Colab secrets. Then run `colab/train_fastisl.ipynb`.
+The iSign keypoint shards have been converted in Kaggle's `isign-convert` notebook. The
+`fastisl-train` notebook uses that output and resumes from the previous version's `runs_v2/` output.
+Keep any Hugging Face token in notebook secrets, never in code or this repository.
 
 ---
 
@@ -160,15 +159,45 @@ Paired bootstrap, 1,000 rounds (`runs/runs_v2/significance_factorial.json`):
   - It gains 0.27 at 2× (p = 0.001) and 1.75 chrF.
 - **Interaction:** the face without augmentation is fragile at 2× (it keeps 76 %). Face plus augmentation keeps 95 %.
 - **Question/negation recall gain comes from the face:** B1 matches B0 on questions.
-- **Next run:**
-  - FaST_concat (gate vs concat);
-  - F_mouth / F_eyes / F_eyebrows / F_head (which region);
-  - a second seed of B0 and FaST.
+- **After run 3:** continue the gate-vs-concat and facial-region ablations, then train a second seed of B0 and FaST.
 
-## Next (needs the iSign data)
+## Run 4 results: gate and first facial region (Kaggle Version 4, 29 Nov 2026)
 
-1. Fix the Hugging Face login: `hf auth login`, or set `HF_TOKEN` in Colab secrets.
-2. In Colab, run `isign_convert_poses.ipynb`, then `train_fastisl.ipynb`.
-3. Copy `runs/` back, then run `python -m islt.report runs --out paper/results_table.tex`.
-4. Fill in the paper's `\todo{}` items.
-5. Check every bibliography entry marked VERIFY.
+FaST_concat and F_eyebrows finished 20 epochs and were evaluated on the same 5,325 video-disjoint
+iSign test clips as the earlier models. F_mouth and F_head have resumable `last.pt` checkpoints but no
+`results.json`; F_eyes has not started.
+
+| Model | BLEU-4 | chrF | ROUGE-L | BLEU-4 @2× | Question recall (169) | Negation recall (530) |
+|---|---:|---:|---:|---:|---:|---:|
+| B1_speedaug (no face) | 1.91 | 16.95 | 13.54 | 1.66 | 27 % | 47 % |
+| F_eyebrows | **2.44** | **18.13** | **15.68** | **2.17** | 32 % | 51 % |
+| FaST_concat (all face, no gate) | 1.64 | 16.39 | 12.84 | 1.70 | 26 % | 47 % |
+| FaST (all face, gated) | 2.07 | 17.20 | 14.26 | 1.96 | 35 % | 55 % |
+
+Paired bootstrap on matched predictions, 1,000 rounds and 5,325 shared test clips:
+
+- **Eyebrows vs no face:** F_eyebrows beats B1 by +0.54 BLEU-4 at 1× (95 % CI 0.37–0.72,
+  p < 0.001) and +0.51 at 2× (0.33–0.68, p < 0.001).
+- **Eyebrows vs all-face FaST:** F_eyebrows is +0.38 BLEU-4 at 1× (0.22–0.53, p < 0.001)
+  and +0.20 at 2× (0.04–0.37, p = 0.007). This single run does not establish eyebrows as the
+  best region or prove that removing other regions is always beneficial; finish the other regions
+  and repeat the main models with more seeds.
+- **Gate vs concatenation:** FaST gains +0.42 BLEU-4 at 1× (0.30–0.57, p < 0.001) and
+  +0.26 at 2× (0.12–0.39, p < 0.001). The controlled comparison supports gated fusion.
+- **Non-manual forms:** question and negation values above are recall on the positive subsets.
+  Overall accuracy is close to majority-class performance and is less informative here.
+
+All gains are against matched models on our own split. Absolute translation quality remains low;
+the predictions are often only topic-level. This is not a state-of-the-art claim.
+
+**Run 5:** attach Version 4's output as the resume input, retain `isign-convert`, and continue
+F_mouth and F_head from their checkpoints. F_eyes follows F_mouth in the GPU0 queue.
+
+## Next
+
+1. Run Kaggle Version 5 to finish F_mouth, F_head and, if time allows, F_eyes.
+2. Download each new model's `results.json`, `log.jsonl` and 1×/2× prediction TSVs; rerun
+   `.venv/bin/python -m islt.report runs/runs_v2 --out paper/results_table.tex` and paired bootstrap tests.
+3. Train a second seed of B0 and FaST; report mean ± standard deviation across seeds.
+4. Evaluate streaming boundaries and latency on iSign; fill the remaining paper `\todo{}` items.
+5. Verify every bibliography entry marked VERIFY and prepare the paper for submission.

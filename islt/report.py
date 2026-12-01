@@ -51,7 +51,7 @@ def main_table(res):
         "& \\multicolumn{5}{c}{iSign test} & & \\multicolumn{2}{c}{Non-manual acc.} \\\\",
         "Model & BLEU-4 & $\\Delta$ & chrF & ROUGE-L & B4@1.5$\\times$ & B4@2$\\times$ & Question & Negation \\\\",
         "\\midrule", *rows, "\\bottomrule\\end{tabular}",
-        "\\caption{Main results and ablations on the iSign test split (signer-video disjoint). "
+        "\\caption{Main results and ablations on the iSign test split (source-video disjoint). "
         "$\\Delta$: relative BLEU-4 change over the body + hands baseline. "
         "B4@k$\\times$: BLEU-4 when the test clips are replayed k times faster.}",
         "\\label{tab:main}\\end{table*}"])

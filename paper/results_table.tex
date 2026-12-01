@@ -5,8 +5,10 @@ Model & BLEU-4 & $\Delta$ & chrF & ROUGE-L & B4@1.5$\times$ & B4@2$\times$ & Que
 \midrule
 Body + hands (baseline) & 1.80 & +0.0\% & 16.90 & 13.64 & 1.81 & 1.53 & 94.35 & 85.78 \\
 + speed aug, multi-rate & 1.91 & +5.9\% & 16.95 & 13.54 & 1.78 & 1.66 & 94.82 & 83.06 \\
++ face: eyebrows & 2.44 & +35.8\% & 18.13 & 15.68 & 2.39 & 2.17 & 94.89 & 85.92 \\
 FaST w/o speed aug & 2.21 & +22.9\% & 17.63 & 14.87 & 2.09 & 1.69 & 95.40 & 86.42 \\
+FaST, concat fusion & 1.64 & -8.7\% & 16.39 & 12.84 & 1.70 & 1.70 & 95.21 & 85.75 \\
 \textbf{FaST-ISL (full)} & 2.07 & +14.9\% & 17.20 & 14.26 & 2.09 & 1.96 & 94.82 & 86.27 \\
 \bottomrule\end{tabular}
-\caption{Main results and ablations on the iSign test split (signer-video disjoint). $\Delta$: relative BLEU-4 change over the body + hands baseline. B4@k$\times$: BLEU-4 when the test clips are replayed k times faster.}
+\caption{Main results and ablations on the iSign test split (source-video disjoint). $\Delta$: relative BLEU-4 change over the body + hands baseline. B4@k$\times$: BLEU-4 when the test clips are replayed k times faster.}
 \label{tab:main}\end{table*}
