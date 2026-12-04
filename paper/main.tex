@@ -38,8 +38,9 @@ fast (baseline: 85\%), and recovers more of the question and negation forms (rec
 55\% vs.\ 42\%). A factorial ablation separates the two additions: the face stream gives the
 consistent gain (+0.16 BLEU-4 at normal speed and +0.30 at 2$\times$ over a speed-augmented
 body+hands model), while speed augmentation trades a small loss at normal speed for robustness, and
-only helps once the face stream is present. In the partial region ablation, the eyebrow-only model
-reaches 2.44 BLEU-4, above the full model's 2.07; the other regions are still being trained. Gated
+only helps once the face stream is present. A region ablation shows that every single facial region beats
+no face, and that the mouth (2.43 BLEU-4; 2.26 at 2$\times$) and the eyebrows (2.44) each beat the
+full face (2.07), while the full face recovers the most question and negation forms. Gated
 fusion also outperforms plain concatenation (2.07 vs.\ 1.64 BLEU-4). The full system runs at \todo{fps} on
 a laptop CPU with \todo{ms}~ms model latency per sentence. Code, configs and the demo are released.
 \end{abstract}
@@ -249,17 +250,26 @@ and augmentation alone (B0 vs.\ B1) give only $+0.11$ BLEU-4, which is not signi
 chrF). We keep augmentation in the full system because the demo targets fast, natural signing; a
 deployment that only sees normal-speed signing should drop it.
 
-\paragraph{Which facial region matters?} The first completed region ablation, F-eyebrows, reaches
-2.44 BLEU-4 and 18.13 chrF at normal speed, compared with 1.91 and 16.95 for the matched no-face
-model B1. The BLEU-4 gain is $+0.54$ (95\% CI $[0.37, 0.72]$, $p<0.001$; 1{,}000 paired bootstrap
-resamples). At 2$\times$, it scores 2.17 versus B1's 1.66 ($+0.51$, $[0.33, 0.68]$, $p<0.001$).
-F-eyebrows also exceeds the full-face \fast{} at both 1$\times$ ($+0.38$, $[0.22, 0.53]$,
-$p<0.001$) and 2$\times$ ($+0.20$, $[0.04, 0.37]$, $p=0.007$). Its question recall is 32\%,
-between B1's 27\% and \fast{}'s 35\%; negation recall is 51\%, compared with 47\% and 55\%.
-These results show that eyebrows alone are informative, but do not establish which region is best:
-mouth, eyes and head-pose runs remain unfinished. \citet{pham2025facial} found the mouth most
-informative for recognition; our translation comparison with mouth will test whether that pattern
-holds on iSign.
+\paragraph{Which facial region matters?} Each region model F-* adds one facial region to B1 and is
+trained identically (Table~\ref{tab:main}). \emph{Every region helps:} all four beat the no-face B1 at
+both speeds ($p<0.01$, 1{,}000 paired bootstrap resamples). The ranking at normal speed is
+mouth (2.43 BLEU-4, 18.21 chrF) $\approx$ eyebrows (2.44, 18.13) $>$ head pose (2.28) $>$ eyes (2.11)
+$\approx$ full face (2.07). Mouth and eyebrows are statistically tied ($\Delta=+0.01$,
+95\% CI $[-0.16, 0.18]$) and both beat head pose and eyes; at 2$\times$ the mouth model is the most
+robust (2.26 BLEU-4 vs.\ 2.17 for eyebrows, 2.06 head, 1.97 eyes). Mouth gains over B1 are $+0.53$
+($[0.36, 0.71]$) at 1$\times$ and $+0.60$ ($[0.43, 0.78]$) at 2$\times$. This agrees with
+\citet{pham2025facial}, who found the mouth most informative for isolated-sign recognition, and
+with ISL linguistics: mouthings disambiguate manual signs, while brow raises mark questions.
+
+\emph{Less face can be better for content, but not for grammar.} The mouth-only and eyebrow-only
+models beat the full-face \fast{} on BLEU-4 at both speeds (mouth: $+0.36$, $[0.21, 0.54]$, and
+$+0.30$, $[0.14, 0.46]$; both $p<0.001$), and head pose beats it at 1$\times$ ($+0.21$, $p=0.005$);
+the eyes-only model does not differ from it ($p=0.28$). However, the full face still recovers the
+most non-manual forms: question recall 35\% versus 31--33\% for single regions, and negation recall
+55\% versus 50--53\%. A plausible reading is that the 152 face points add noise that hurts
+content words, while combining regions is what captures the grammar cues spread across brows,
+head and mouth. \todo{Second seed of F-mouth, F-eyebrows and FaST; a combined mouth+eyebrows+head
+model to test whether it keeps both the BLEU-4 gain and the non-manual recall.}
 
 \paragraph{Gate versus concatenation.} With the same full-face inputs, encoder and augmentation,
 the gated \fast{} scores 2.07 BLEU-4 versus 1.64 for concatenation at normal speed ($+0.42$,

@@ -193,9 +193,29 @@ the predictions are often only topic-level. This is not a state-of-the-art claim
 **Run 5:** attach Version 4's output as the resume input, retain `isign-convert`, and continue
 F_mouth and F_head from their checkpoints. F_eyes follows F_mouth in the GPU0 queue.
 
+## Run 5 results: all facial regions (friend's Kaggle account, finished 5 Dec 2026)
+
+Run 5 resumed from Version 4 and finished F_mouth, F_head and F_eyes. Every planned ablation is now trained.
+
+| Model | BLEU-4 | chrF | ROUGE-L | BLEU-4 @2× | Question recall | Negation recall |
+|---|---:|---:|---:|---:|---:|---:|
+| B1_speedaug (no face) | 1.91 | 16.95 | 13.54 | 1.66 | 27 % | 47 % |
+| F_eyes | 2.11 | 17.49 | 14.48 | 1.97 | 33 % | 50 % |
+| F_head | 2.28 | 17.89 | 15.29 | 2.06 | 31 % | 53 % |
+| **F_mouth** | 2.43 | **18.21** | 15.55 | **2.26** | 33 % | 50 % |
+| **F_eyebrows** | **2.44** | 18.13 | **15.68** | 2.17 | 32 % | 51 % |
+| FaST (all face, gated) | 2.07 | 17.20 | 14.26 | 1.96 | **35 %** | **55 %** |
+
+Paired bootstrap, 1,000 rounds (`runs/runs_v2/significance_regions.json`):
+- **Every region beats no face** (B1) at 1× and 2× (all p < 0.01). Mouth: +0.53 at 1×, +0.60 at 2×.
+- **Ranking:** mouth ≈ eyebrows (tie, p = 0.44) > head (p = 0.02–0.04) > eyes ≈ full face (eyes vs FaST, p = 0.28).
+- **Mouth and eyebrows beat the full face** at both speeds. Mouth: +0.36 at 1× and +0.30 at 2×, both p < 0.001.
+- **Trade-off:** single regions give better BLEU-4, but the full face has the best question and negation recall. More face points add noise for content words but carry the grammar cues.
+- **Next experiment:** a combined **mouth + eyebrows (+ head)** gated model, plus second seeds of F_mouth, F_eyebrows and FaST.
+
 ## Next
 
-1. Run Kaggle Version 5 to finish F_mouth, F_head and, if time allows, F_eyes.
+1. Done: run 5 finished all regions. New: a combined mouth+eyebrows(+head) model; second seeds of F_mouth, F_eyebrows, FaST.
 2. Download each new model's `results.json`, `log.jsonl` and 1×/2× prediction TSVs; rerun
    `.venv/bin/python -m islt.report runs/runs_v2 --out paper/results_table.tex` and paired bootstrap tests.
 3. Train a second seed of B0 and FaST; report mean ± standard deviation across seeds.
