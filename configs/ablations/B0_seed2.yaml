@@ -1,0 +1,4 @@
+name: B0_seed2
+seed: 7
+model: {face_region: none, multirate: false}
+aug: {speed_prob: 0.0}
