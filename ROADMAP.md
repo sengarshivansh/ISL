@@ -229,6 +229,29 @@ Paired bootstrap, 1,000 rounds (`runs/runs_v2/significance_regions.json`):
 - **Boundary/stream eval crashed** (IndexError on uids without a clip index). Fixed in commit 4def9a6. It runs in the next session for F_mouth_brows_head, FaST and B0.
 - **B0_seed2 and FaST_seed2** paused after 3 epochs (they have `last.pt`). F_mouth_brows_head_seed2 is queued after B0_seed2.
 
+## Run 7 results: second seeds and streaming (Gauri's account, 6 Dec 2026)
+
+| Model | Seed | BLEU-4 1× | BLEU-4 2× | Drop at 2× | Question recall | Negation recall |
+|---|---|---:|---:|---:|---:|---:|
+| B0 | 42 | 1.80 | 1.53 | 15 % | 27 % | 42 % |
+| B0 | 7 | **2.35** | 1.57 | 33 % | 25 % | 45 % |
+| FaST | 42 | 2.07 | 1.96 | 5 % | 35 % | 55 % |
+| FaST | 7 | 2.07 | 1.89 | 9 % | 34 % | 51 % |
+| F_mouth_brows_head | 42 | 2.40 | 2.17 | 9 % | 36 % | 56 % |
+
+**Honest reading** (`runs/runs_v2/significance_seeds.json`):
+- **Normal speed is NOT a robust win.** B0 varies by seed (1.80 vs 2.35, p < 0.001); FaST is stable (2.07 both). Seed means: B0 2.08 vs FaST 2.07. The earlier "+15 %" and the 1× single-seed face gains are within seed variance. F-MBH ties B0 seed 7 at 1× (p = 0.28).
+- **Robust across seeds:**
+  - fast signing: FaST beats B0 at 2× by +0.39 and +0.32 (p < 0.001); F-MBH beats it by +0.60;
+  - the drop at 2× is 5–9 % with the face vs 15–33 % without;
+  - question and negation recall are higher with the face.
+- **Streaming (F-MBH):** the learned boundary detector gives F1 85–92 % with pauses and 65–74 % with no pauses, vs 32–63 % for the pause rule; latency is 216–302 ms per sentence on a T4. The FaST and B0 streaming evals were cut by the time limit; they run next session.
+- **The paper's story shifts** to: fast-signing robustness + non-manual grammar + streaming segmentation. The abstract has been rewritten accordingly.
+- **Run 8:**
+  - finish F_mouth_brows_head_seed2;
+  - streaming for FaST and B0;
+  - a third baseline seed is recommended, because B0 varies a lot.
+
 ## Next
 
 1. Done: run 5 finished all regions. New: a combined mouth+eyebrows(+head) model; second seeds of F_mouth, F_eyebrows, FaST.
