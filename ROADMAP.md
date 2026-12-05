@@ -213,6 +213,22 @@ Paired bootstrap, 1,000 rounds (`runs/runs_v2/significance_regions.json`):
 - **Trade-off:** single regions give better BLEU-4, but the full face has the best question and negation recall. More face points add noise for content words but carry the grammar cues.
 - **Next experiment:** a combined **mouth + eyebrows (+ head)** gated model, plus second seeds of F_mouth, F_eyebrows and FaST.
 
+## Run 6 results: combined regions (friend's Kaggle account, 5 Dec 2026)
+
+| Model | BLEU-4 | chrF | ROUGE-L | BLEU-4 @2× | Question recall | Negation recall |
+|---|---:|---:|---:|---:|---:|---:|
+| F_mouth | 2.43 | 18.21 | 15.55 | 2.26 | 33 % | 50 % |
+| F_eyebrows | 2.44 | 18.13 | 15.68 | 2.17 | 32 % | 51 % |
+| F_mouth_brows | 2.05 | 17.32 | 14.17 | 1.78 | 33 % | 47 % |
+| **F_mouth_brows_head (final)** | 2.40 | 18.09 | 15.69 | 2.17 | **36 %** | **56 %** |
+| FaST (all face) | 2.07 | 17.20 | 14.26 | 1.96 | 35 % | 55 % |
+
+`runs/runs_v2/significance_combined.json`:
+- **F_mouth_brows_head** ties with mouth and eyebrows (p = 0.66 and 0.73), beats FaST (+0.33 at 1×, +0.21 at 2×, p ≤ 0.007), and has the best question/negation recall. **It becomes the final model.**
+- **F_mouth_brows is an outlier** (2.05; validation plateau 1.19 vs 1.3–1.4 for the others). This is likely seed variance, so seeds are essential.
+- **Boundary/stream eval crashed** (IndexError on uids without a clip index). Fixed in commit 4def9a6. It runs in the next session for F_mouth_brows_head, FaST and B0.
+- **B0_seed2 and FaST_seed2** paused after 3 epochs (they have `last.pt`). F_mouth_brows_head_seed2 is queued after B0_seed2.
+
 ## Next
 
 1. Done: run 5 finished all regions. New: a combined mouth+eyebrows(+head) model; second seeds of F_mouth, F_eyebrows, FaST.
