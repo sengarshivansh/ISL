@@ -24,7 +24,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from .data import source_video
+from .data import clip_index, source_video
 from .features import STREAM_DIMS, make_streams, resample_speed
 from .model import Proj, with_velocity
 
@@ -85,7 +85,7 @@ def group_by_video(items):
     for uid, _ in items:
         groups.setdefault(source_video(uid), []).append(uid)
     for v in groups.values():
-        v.sort(key=lambda u: int(u.rsplit("-", 1)[1]) if u.rsplit("-", 1)[1].isdigit() else 0)
+        v.sort(key=clip_index)
     return [g for g in groups.values() if len(g) >= 2]
 
 

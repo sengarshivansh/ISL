@@ -30,6 +30,12 @@ def source_video(uid: str) -> str:
     return uid.rsplit("-", 1)[0]
 
 
+def clip_index(uid: str) -> int:
+    """Position of a clip inside its source video ("video-12" -> 12); 0 if the uid has no index."""
+    tail = uid.rsplit("-", 1)[-1] if "-" in uid else ""
+    return int(tail) if tail.isdigit() else 0
+
+
 def split_of(uid: str, val_pct: int = 5, test_pct: int = 5) -> str:
     h = int(hashlib.md5(source_video(uid).encode()).hexdigest(), 16) % 100
     if h < test_pct:

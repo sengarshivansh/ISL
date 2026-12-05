@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import sacrebleu
 
-from .data import source_video
+from .data import clip_index, source_video
 from .features import resample_speed
 from .stream import SegmenterConfig, Translator, boundary_f1, segment_stream
 
@@ -37,7 +37,7 @@ def build_streams(items, get_raw, per_stream=5, pause_s=0.8, fps=10.0, seed=0, m
     rng = random.Random(seed)
     streams = []
     for vid, clips in by_video.items():
-        clips.sort(key=lambda x: int(x[0].rsplit("-", 1)[1]) if x[0].rsplit("-", 1)[1].isdigit() else 0)
+        clips.sort(key=lambda x: clip_index(x[0]))
         for k in range(0, len(clips) - per_stream + 1, per_stream):
             group = clips[k:k + per_stream]
             parts, texts, bounds, t = [], [], [], 0

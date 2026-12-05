@@ -170,3 +170,12 @@ def test_paired_bootstrap_prefers_better_system(tmp_path):
     assert out["bleu4"]["B"] > out["bleu4"]["A"] and out["bleu4"]["p_value"] < 0.05
     same = paired_bootstrap(a, a, n=50)
     assert same["bleu4"]["delta"] == 0 and same["bleu4"]["p_value"] == 1.0
+
+
+def test_group_by_video_handles_uids_without_index():
+    from islt.boundary import group_by_video
+    from islt.data import clip_index
+    assert clip_index("vidA-12") == 12 and clip_index("noindex") == 0 and clip_index("a-b") == 0
+    items = [("vidA-2", ""), ("vidA-1", ""), ("noindex", ""), ("noindex", "")]
+    groups = group_by_video(items)
+    assert ["vidA-1", "vidA-2"] in groups
