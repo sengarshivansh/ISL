@@ -9,12 +9,17 @@ import argparse
 import json
 from pathlib import Path
 
-ORDER = ["B0_body_hands", "B1_speedaug", "F_mouth", "F_eyes", "F_eyebrows", "F_head",
-         "FaST_noaug", "FaST_concat", "FaST"]
-LABELS = {"B0_body_hands": "Body + hands (baseline)", "B1_speedaug": "+ speed aug, multi-rate",
-          "F_mouth": "+ face: mouth", "F_eyes": "+ face: eyes", "F_eyebrows": "+ face: eyebrows",
-          "F_head": "+ face: head pose", "FaST_noaug": "FaST w/o speed aug",
-          "FaST_concat": "FaST, concat fusion", "FaST": "\\textbf{FaST-ISL (full)}"}
+ORDER = ["B0_body_hands", "B0_seed2", "B0_seed3", "B1_speedaug", "F_mouth", "F_eyes", "F_eyebrows",
+         "F_head", "F_mouth_brows", "F_mouth_brows_head", "F_mouth_brows_head_seed2",
+         "FaST_noaug", "FaST_concat", "FaST", "FaST_seed2"]
+LABELS = {"B0_body_hands": "Body + hands (baseline, B0)", "B0_seed2": "\\quad B0, seed 7",
+          "B0_seed3": "\\quad B0, seed 13", "B1_speedaug": "+ speed aug, multi-rate (B1)",
+          "F_mouth": "B1 + face: mouth", "F_eyes": "B1 + face: eyes", "F_eyebrows": "B1 + face: eyebrows",
+          "F_head": "B1 + face: head pose", "F_mouth_brows": "B1 + mouth + eyebrows",
+          "F_mouth_brows_head": "\\textbf{B1 + mouth + brows + head (F-MBH, final)}",
+          "F_mouth_brows_head_seed2": "\\quad F-MBH, seed 7",
+          "FaST_noaug": "Full face, gated, w/o speed aug", "FaST_concat": "Full face, concat fusion",
+          "FaST": "Full face, gated (FaST-ISL)", "FaST_seed2": "\\quad full face, gated, seed 7"}
 
 
 def load(runs: Path):
@@ -47,14 +52,15 @@ def main_table(res):
             fmt(nm.get("negation_acc", 0))]) + " \\\\")
     return "\n".join([
         "\\begin{table*}[t]\\centering\\small",
+        "\\caption{Main results and ablations on the iSign test split (source-video disjoint), seed 42 "
+        "unless stated. $\\Delta$: relative BLEU-4 change over the body + hands baseline. "
+        "B4@k$\\times$: BLEU-4 when the test clips are replayed k times faster.}",
+        "\\label{tab:main}",
+        "\\resizebox{\\textwidth}{!}{%",
         "\\begin{tabular}{lrrrrrrrr}\\toprule",
         "& \\multicolumn{5}{c}{iSign test} & & \\multicolumn{2}{c}{Non-manual acc.} \\\\",
         "Model & BLEU-4 & $\\Delta$ & chrF & ROUGE-L & B4@1.5$\\times$ & B4@2$\\times$ & Question & Negation \\\\",
-        "\\midrule", *rows, "\\bottomrule\\end{tabular}",
-        "\\caption{Main results and ablations on the iSign test split (source-video disjoint). "
-        "$\\Delta$: relative BLEU-4 change over the body + hands baseline. "
-        "B4@k$\\times$: BLEU-4 when the test clips are replayed k times faster.}",
-        "\\label{tab:main}\\end{table*}"])
+        "\\midrule", *rows, "\\bottomrule\\end{tabular}}", "\\end{table*}"])
 
 
 def synthetic_table(res):
@@ -71,13 +77,14 @@ def synthetic_table(res):
                                 f"{s1['nonmanual']['question_acc']:.1f}",
                                 f"{s1['nonmanual']['negation_acc']:.1f}"]) + " \\\\")
     return "\n".join([
-        "\\begin{table}[h]\\centering\\small\\resizebox{\\columnwidth}{!}{%",
-        "\\begin{tabular}{lrrrrr}\\toprule",
-        "Model & B4 & B4@1.5$\\times$ & B4@2$\\times$ & Q acc & Neg acc \\\\ \\midrule",
-        *rows, "\\bottomrule\\end{tabular}}",
+        "\\begin{table}[h]\\centering\\small",
         "\\caption{Synthetic sanity check (not ISL). Questions are marked only by the eyebrows and "
         "negation only by a head shake, so only face-aware models can get them right.}",
-        "\\label{tab:synthetic}\\end{table}"])
+        "\\label{tab:synthetic}",
+        "\\resizebox{\\columnwidth}{!}{%",
+        "\\begin{tabular}{lrrrrr}\\toprule",
+        "Model & B4 & B4@1.5$\\times$ & B4@2$\\times$ & Q acc & Neg acc \\\\ \\midrule",
+        *rows, "\\bottomrule\\end{tabular}}", "\\end{table}"])
 
 
 def stream_table(pause_file, learned_file, label="tab:synthetic-stream", caption=None):
@@ -95,11 +102,11 @@ def stream_table(pause_file, learned_file, label="tab:synthetic-stream", caption
                           "BLEU-4 for the pause rule vs.\\ the learned boundary detector.")
     return "\n".join([
         "\\begin{table}[h]\\centering\\small",
+        f"\\caption{{{caption}}}", f"\\label{{{label}}}",
         "\\begin{tabular}{llrrrr}\\toprule",
         "& & \\multicolumn{2}{c}{Boundary F1} & \\multicolumn{2}{c}{Stream BLEU-4} \\\\",
         "Pause & Speed & rule & learned & rule & learned \\\\ \\midrule",
-        *rows, "\\bottomrule\\end{tabular}",
-        f"\\caption{{{caption}}}", f"\\label{{{label}}}\\end{{table}}"])
+        *rows, "\\bottomrule\\end{tabular}", "\\end{table}"])
 
 
 def markdown(res):

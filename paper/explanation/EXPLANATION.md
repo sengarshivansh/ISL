@@ -41,6 +41,23 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 
 ---
 
+## Paper format (IEEE)
+
+**What:** the paper uses the official IEEE journal template (`IEEEtran`):
+- two columns;
+- numbered references [1], [2], …;
+- an "Index Terms" keyword list after the abstract;
+- table captions above the tables;
+- a large first letter in the Introduction.
+
+**Why:** the target journal is IEEE Access (realistic) or an IEEE Transactions journal (stretch), and both use this style. Writing in IEEE format now means less reformatting at submission.
+
+**Still to do before submission:**
+- add the real author names, affiliations and e-mail (placeholders now say "First Author", and so on);
+- IEEE Access has its own slightly different template (`ieeeaccess.cls`, from the IEEE Access author centre). Moving into it is mechanical: the text, tables and references stay the same.
+
+---
+
 ## 1. Title
 
 **What it says:** "FaST-ISL: Face-aware, Speed-robust, Streaming Translation of Continuous Indian Sign Language".
@@ -344,6 +361,11 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 ## Change log
 
 _Add one line every time the paper changes: date, what changed, why._
+
+- **7 Dec 2026 (format):**
+  - paper converted from the ACL conference template to the IEEE journal template (IEEEtran): numbered citations, Index Terms, captions above tables, "Section" cross-references, author placeholders;
+  - the main table now has readable row names (for example "B0, seed 7") and marks F-MBH as the final model.
+  - Why: the target venue is an IEEE journal.
 
 - **7 Dec 2026 (references):**
   - all recent references checked online and corrected;
