@@ -231,9 +231,24 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 
 **Why show a failure example:** reviewers distrust papers with only perfect examples. Showing that content words are still often wrong is honest and matches the low BLEU.
 
-### 7.7 Gate behaviour (TODO)
+### 7.7 Gate behaviour
 
-**Plan:** measure how open the gate is per frame and check whether it opens more in question/negation sentences. This would prove the gate "looks at the face when grammar needs it". Needs one short Kaggle run (test keypoints are only on Kaggle).
+**What we did:** we ran the 9 face models over all test clips and recorded how open the gate was at every frame (0 = face blocked, 1 = face fully let in). This ran on a Kaggle CPU, with no training.
+
+**What we found (simple version):**
+1. **The gate is "partly open"**, about 0.30 on average. Out of 256 channels, only about 30–50 are mostly open. So the model uses *some* face information all the time, not all or nothing.
+2. **Questions:** the gate is slightly **more open** in question sentences, in all 9 models. In 8 of the 9 this is statistically significant. This fits the idea that eyebrows/face matter for questions.
+3. **Negations:** on average the gate is slightly **more closed** in "not" sentences. That surprised us. Looking channel by channel, about 20–40 channels open **more** on negations while about 70–140 close. So for negation the model changes **which** face channels it uses, not how much face it uses overall.
+4. **Over time:** in models that include the face outline and nose (FaST, F-MBH, F-head), the gate **closes when the face or head moves a lot** (correlation about −0.3). Models with only the mouth, eyes or eyebrows don't show this. Our reading: big jumps of the outline points often mean tracking errors (fast head turns, hands covering the face), so the gate may be acting as a **noise filter**. This is a hypothesis; we did not test it directly.
+
+**Why we did it:** reviewers will ask "does the gate actually do anything sensible, or is it just extra parameters?" This analysis opens the "black box".
+
+**Strength:** consistent across 9 models and 2 speeds; honest about the surprising negation result.
+
+**Weakness / reviewer may ask:**
+- "The effects are tiny (about 0.01 on 0.30)." True; we say so and describe the gate as a "channel-selective mixer", **not** an "on/off grammar switch".
+- "Is the noise-filter idea proven?" No. A check would be to correlate the gate with MediaPipe face-detection confidence or with hand–face overlap. That is possible future work.
+- "Could sentence length or topic explain the negation difference?" Possibly; we did not control for it.
 
 ### 7.8 Streaming + laptop speed
 
@@ -278,6 +293,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 3. Honest reporting: failed claims (question recall, normal-speed BLEU) are stated, not hidden.
 4. Clean ablations: each system changes one thing.
 5. A working real-time system on a laptop CPU.
+6. An analysis of what the gate does, consistent across 9 models.
 
 **Weaknesses (and plan)**
 1. Low absolute BLEU (about 2), like all pose-based iSign work → not claiming state of the art; T5-base and the official WSLP split are planned.
@@ -285,7 +301,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 3. Few seeds for some ablations → more seeds if GPU time allows.
 4. Automatic grammar tags, no user study → annotated subset and a Deaf user study as future work.
 5. "Main result" paragraph still shows the old single-seed framing → restructure before submission.
-6. Gate behaviour not yet analysed → one Kaggle run.
+6. The gate analysis shows small effects and an unproven noise-filter hypothesis → the paper words it carefully; a direct test (gate vs face-tracking confidence) is possible future work.
 
 ---
 
@@ -293,6 +309,10 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 
 _Add one line every time the paper changes: date, what changed, why._
 
+- **6 Dec 2026 (night):**
+  - gate-behaviour paragraph filled (Kaggle CPU run, 9 models, `gate_analysis.json`);
+  - the gate opens slightly more on questions; negations shift which channels open; the gate closes during large face/head motion in models with outline points;
+  - the paper has no TODOs left.
 - **6 Dec 2026:** explanation file created, covering the paper as it stands (after run 8, laptop speed test and qualitative examples).
 - **6 Dec 2026 (earlier the same day):**
   - abstract rewritten to mean ± std over seeds, because the third baseline seed confirmed that normal-speed BLEU varies too much;

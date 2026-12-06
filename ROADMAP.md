@@ -271,7 +271,7 @@ Paired bootstrap, 1,000 rounds (`runs/runs_v2/significance_regions.json`):
 ## Next
 
 1. Done (6 Dec): laptop speed on an Apple M3 CPU (`islt/bench.py`, `runs/runs_v2/bench_cpu.json`): MediaPipe 20.4 ms/frame, boundary 0.6 ms/frame, so up to 47 fps; translator 180–241 ms per sentence.
-2. Done: qualitative examples (27 negations kept by both F-MBH seeds and lost by all 3 B0 seeds, vs 3 the other way round; `tab:examples`). Open: gate analysis (`mean_gate`; needs one short Kaggle run on the test data).
+2. Done: qualitative examples (27 negations kept by both F-MBH seeds and lost by all 3 B0 seeds, vs 3 the other way round; `tab:examples`). Done (run 9, Kaggle CPU): gate analysis for 9 models (`runs/runs_v2/*/gate_analysis.json`). Gate mean about 0.30; slightly higher on questions (9/9 models); negations shift which channels open; the gate closes with large face/head motion in models with outline points (r about −0.3). The paper has no TODOs left.
 3. Verify the references; produce the Overleaf PDF.
 4. Journal strength:
    - official WSLP split;

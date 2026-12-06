@@ -370,8 +370,23 @@ F-MBH & He did \textbf{not} want to go to the village. \\
 \end{tabular}
 \end{table}
 
-\paragraph{Gate behaviour.} \todo{Mean gate value per frame; is it higher on question/negation
-sentences?}
+\paragraph{Gate behaviour.} We recorded the gate $g_t$ on all test clips for the nine gated models
+(\fast{} and F-MBH with both seeds, and the five other region models). The gate is neither closed nor
+fully open: its mean is 0.29--0.33, and only 27--54 of the 256 channels are open on average.
+\emph{By sentence type}, the mean gate is slightly higher on question sentences than on other sentences
+in all nine models ($+0.006$ to $+0.019$; bootstrap 95\% CI above zero in eight of nine, $p=0.057$ for
+the second F-MBH seed), and the same holds at 2$\times$. On negated sentences the \emph{mean} gate is
+lower in all nine models ($-0.008$ to $-0.020$), but this hides a channel-level shift: 19--43 channels
+open significantly more on negations ($t>3$) while 68--141 close. Negation thus changes \emph{which}
+face channels pass rather than how much face passes. \emph{Over time}, in every model whose face input
+includes the face outline and nose (\fast{}, F-MBH, F-head), the per-frame gate is negatively
+correlated with face and head motion (mean within-clip $r=-0.23$ to $-0.41$), whereas in the mouth-,
+eye- and eyebrow-only models it is not ($r=-0.14$ to $+0.12$); gate and hand motion are weakly positively
+correlated ($r=0.07$ to $0.19$). Large frame-to-frame jumps of the outline points occur with fast head
+turns and when the hands cover the face, so one plausible reading is that the gate partly acts as a
+reliability filter that shuts the face channel when face tracking is unstable. We did not test this
+directly. The effects are small in absolute terms (about 0.01 on a mean of 0.30), so the gate is better
+described as a learned, channel-selective mixer than as an on/off switch for grammar.
 
 \paragraph{Streaming.} We join five consecutive test sentences of a video into one stream, with
 pauses of 0.8, 0.4 or 0~s between sentences, replay it at 1--2$\times$, and translate with the final
