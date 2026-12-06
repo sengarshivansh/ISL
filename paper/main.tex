@@ -32,14 +32,14 @@ multi-rate temporal encoder and 0.5--2$\times$ temporal resampling, and (iii)~a 
 sentence-boundary detector that turns continuous signing into sentence-level English text and speech in
 real time, even when the signer is fast or does not pause. A pause-threshold baseline, by contrast,
 merges sentences as soon as signing speeds up. On
-the iSign benchmark, with two training seeds per main model, the body+hands baseline varies strongly
-between seeds at normal speed (1.80 and 2.35 BLEU-4), so normal-speed BLEU-4 alone does not separate
-the systems. The gains that hold across seeds are elsewhere: at twice the signing speed \fast{}
-reaches 1.96/1.89 BLEU-4 against 1.53/1.57 for the baseline (both seeds $p<0.001$), losing 5--9\%
-instead of 15--33\%, and it recovers more question and negation forms (recall 34--35\% vs.\ 25--27\%
-and 51--55\% vs.\ 42--45\%). A region ablation finds the mouth and eyebrows most useful; the final
-model, gated mouth+eyebrows+head pose, reaches 2.40 BLEU-4 (2.17 at 2$\times$) with the best
-non-manual recall (36\% and 56\%). Gated fusion clearly beats concatenation (2.07 vs.\ 1.64). On
+the iSign benchmark, over three seeds of the body+hands baseline and two of each face model, normal-speed
+BLEU-4 varies strongly between seeds (baseline $2.07\pm0.27$), so it alone does not separate the
+systems. The gains that hold across seeds are elsewhere: at twice the signing speed the final model
+(gated mouth+eyebrows+head pose) reaches $2.11\pm0.09$ BLEU-4 and the full-face model $1.93\pm0.05$,
+against $1.55\pm0.02$ for the baseline; every one of the 12 face-seed vs.\ baseline-seed pairs is
+significant ($p<0.001$). The face models lose 6--7\% of their BLEU-4 at 2$\times$ instead of 24\%, and
+they recover more negations (recall 51--57\% vs.\ 42--47\%). A region ablation finds the mouth and
+eyebrows most useful. Gated fusion beats concatenation (2.07 vs.\ 1.64, single seed). On
 continuous signing, the learned boundary detector raises sentence-boundary F1 from 32--37\% to
 65--74\% when the signer does not pause, and from 58\% to 92\% at 2$\times$ speed. The full system runs at \todo{fps} on
 a laptop CPU with \todo{ms}~ms model latency per sentence. Code, configs and the demo are released.
@@ -250,18 +250,37 @@ and augmentation alone (B0 vs.\ B1) give only $+0.11$ BLEU-4, which is not signi
 chrF). We keep augmentation in the full system because the demo targets fast, natural signing; a
 deployment that only sees normal-speed signing should drop it.
 
-\paragraph{Run-to-run variance.} A second seed of the two main models changes the picture at
-normal speed. The full-face \fast{} is stable (2.07 and 2.07 BLEU-4; no difference, $p=0.49$), but
-the body+hands baseline is not: its second seed reaches 2.35 instead of 1.80 ($+0.55$, $p<0.001$), and
-beats \fast{} at normal speed ($-0.28$, $[-0.47,-0.10]$). Averaged over seeds, the two are equal at
-normal speed (2.08 vs.\ 2.07), so the single-seed normal-speed gains reported above, including the
-B1-vs-\fast{} face comparison, should be read as within run-to-run variance. The other effects are
-stable across seeds: at 2$\times$ \fast{} beats the stronger baseline seed by $+0.39$ and $+0.32$
-BLEU-4 (both $p<0.001$; chrF $+1.8$ to $+1.9$), the baseline loses 15\% and 33\% of its BLEU-4 at
-2$\times$ against 5\% and 9\% for \fast{}, and question and negation recall stay higher with the face
-(34--35\% vs.\ 25--27\%; 51--55\% vs.\ 42--45\%). The final F-MBH model ties the strong baseline seed at
-normal speed (2.40 vs.\ 2.35, $p=0.28$; chrF $+0.36$, $p<0.001$) and beats it at 2$\times$ by $+0.60$
-($[0.43, 0.78]$). \todo{F-MBH seed 2; a third baseline seed.}
+\paragraph{Run-to-run variance.} We trained the baseline B0 with three seeds and \fast{} and the
+final F-MBH model with two seeds each (Table~\ref{tab:seeds}). At normal speed the seeds differ a lot:
+B0 gives 1.80, 2.35 and 2.05 BLEU-4 ($2.07\pm0.27$), F-MBH 2.40 and 2.10 ($2.25\pm0.21$), and only
+\fast{} is stable (2.07 and 2.07). Of the 12 face-seed vs.\ baseline-seed pairs at normal speed, five
+favour the face model, four are ties and three favour the baseline, so the single-seed normal-speed
+gains reported above, including the B1-vs-\fast{} face comparison, are within run-to-run variance.
+At 2$\times$ the picture is different and consistent: the baseline seeds collapse to the same
+$1.55\pm0.02$, while \fast{} keeps $1.93\pm0.05$ and F-MBH $2.11\pm0.09$. All 12 pairs favour the
+face model at 2$\times$ ($+0.32$ to $+0.64$ BLEU-4 and $+1.7$ to $+2.8$ chrF, all $p<0.001$, 1{,}000
+paired bootstrap resamples). The baseline loses $24\pm9\%$ of its BLEU-4 at 2$\times$, \fast{}
+$7\pm2\%$ and F-MBH $6\pm5\%$. Negation recall is also higher for every face seed (51--57\%) than for
+every baseline seed (42--47\%). Question recall is not: the third baseline seed reaches 35\%, the
+same as the face models (34--36\%), so the earlier question-recall gain does not hold across seeds.
+
+\begin{table}[t]
+\centering
+\caption{Seed variation on the iSign test set (5{,}325 sentences): mean $\pm$ std over seeds.
+Drop is the relative BLEU-4 loss from 1$\times$ to 2$\times$. Recall is the share of question /
+negation references for which the output is also a question / negation.}
+\label{tab:seeds}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Model (seeds) & BLEU-4 1$\times$ & BLEU-4 2$\times$ & Drop (\%) & Q recall & Neg recall \\
+\midrule
+B0 body+hands (3) & $2.07\pm0.27$ & $1.55\pm0.02$ & $24\pm9$ & $29\pm5$ & $44\pm3$ \\
+\fast{} full face (2) & $2.07\pm0.00$ & $1.93\pm0.05$ & $7\pm2$ & $34\pm1$ & $53\pm3$ \\
+F-MBH, final (2) & $2.25\pm0.21$ & $\mathbf{2.11\pm0.09}$ & $\mathbf{6\pm5}$ & $36\pm0$ & $\mathbf{57\pm0}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Which facial region matters?} Each region model F-* adds one facial region to B1 and is
 trained identically (Table~\ref{tab:main}). \emph{Every region helps:} all four beat the no-face B1 at
@@ -291,8 +310,10 @@ negation 56\%, vs.\ 35\% and 55\% for the full face). Mouth+eyebrows without hea
 it scores only 2.05 BLEU-4, no better than the full face, although each of its regions alone reaches
 2.4. Its validation curve plateaus lower (1.19 vs.\ 1.3--1.4 for the other region models), which
 points to run-to-run variance rather than a real interaction, so we treat single-seed differences
-below about 0.3 BLEU-4 with caution. \todo{Second seeds of B0, FaST and F-MBH (running); report
-mean $\pm$ std and re-test F-mouth+eyebrows.} We use F-MBH as the final \fast{} configuration.
+below about 0.3 BLEU-4 with caution. A second F-MBH seed confirms this caution: it scores 2.10
+instead of 2.40 at normal speed, but 2.04 instead of 2.17 at 2$\times$, with the same non-manual recall
+(36\% and 57\%). We use F-MBH as the final \fast{} configuration because it is the most robust model
+at 2$\times$ over seeds (Table~\ref{tab:seeds}).
 
 \paragraph{Gate versus concatenation.} With the same full-face inputs, encoder and augmentation,
 the gated \fast{} scores 2.07 BLEU-4 versus 1.64 for concatenation at normal speed ($+0.42$,
@@ -315,7 +336,8 @@ scores high. \emph{Recall} is more telling: \fast{} produces a question for 35\%
 references (baseline 27\%) and a negation for 55\% of the 530 negated references (baseline 42\%), and
 BLEU-4 on the question subset rises from 0.85 to 1.19. This gain comes from the face, not from
 augmentation: B1 has the same question recall as B0 (27\%) and a smaller negation gain (47\%), while
-both face models reach 35\% and 55\%. \todo{Add examples where FaST gets the question form right
+both face models reach 35\% and 55\%. Over seeds only the negation gain holds (Table~\ref{tab:seeds}):
+one baseline seed matches the face models on question recall. \todo{Add examples where FaST gets the question form right
 and B0 does not.}
 
 \paragraph{Gate behaviour.} \todo{Mean gate value per frame; is it higher on question/negation
@@ -327,8 +349,11 @@ F-MBH model (200 streams per setting). With the pause rule, boundary F1 is 63\% 
 0.8~s pauses but falls to 32--37\% when there are no pauses, and to 40--58\% at higher speed. The learned
 detector reaches 85--92\% F1 whenever there are pauses, at every speed, and 65--74\% with no pauses;
 stream BLEU-4 rises accordingly (e.g.\ 3.58 vs.\ 2.08 at 2$\times$ with 0.8~s pauses). Mean model latency
-per sentence is 216--302~ms on a Kaggle T4. \todo{Baseline and FaST streaming (next run); FPS of the full
-demo on a laptop CPU (MediaPipe + model: 26\,ms per frame measured so far on an Apple M3).}
+per sentence is 216--302~ms on a Kaggle T4. The boundary detector does not depend on the translator, so
+the same segments are passed to B0 and \fast{}; with learned segmentation the face models keep the lead
+at speed, as on single sentences (stream BLEU-4 at 2$\times$ with 0.8~s pauses: B0 2.75, \fast{} 3.35,
+F-MBH 3.58; with no pauses: 2.16, 3.09, 3.04). \todo{FPS of the full demo on a laptop CPU (MediaPipe +
+model: 26\,ms per frame measured so far on an Apple M3).}
 
 \paragraph{Sanity check on controlled data.} Before training on iSign we verified the pipeline on a
 synthetic sign language in the same keypoint format, where some meaning is carried \emph{only} by the

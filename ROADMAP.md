@@ -252,11 +252,29 @@ Paired bootstrap, 1,000 rounds (`runs/runs_v2/significance_regions.json`):
   - streaming for FaST and B0;
   - a third baseline seed is recommended, because B0 varies a lot.
 
+## Run 8 results: third baseline seed, F-MBH seed 2, streaming for all (Gauri's account, 6 Dec 2026)
+
+| Model (seeds) | BLEU-4 1× | BLEU-4 2× | Drop at 2× | Question recall | Negation recall |
+|---|---|---|---|---|---|
+| B0 (42, 7, 13) | 1.80 / 2.35 / 2.05 = 2.07 ± 0.27 | 1.53 / 1.57 / 1.54 = 1.55 ± 0.02 | 24 ± 9 % | 27 / 25 / 35 % | 42 / 45 / 47 % |
+| FaST (42, 7) | 2.07 / 2.07 | 1.96 / 1.89 = 1.93 ± 0.05 | 7 ± 2 % | 35 / 34 % | 55 / 51 % |
+| F_mouth_brows_head (42, 7) | 2.40 / 2.10 = 2.25 ± 0.21 | 2.17 / 2.04 = 2.11 ± 0.09 | 6 ± 5 % | 36 / 36 % | 56 / 57 % |
+
+**Reading** (`runs/runs_v2/significance_seeds3.json`, all 12 face-seed × baseline-seed pairs):
+- **2×: all 12 pairs favour the face model**, +0.32 to +0.64 BLEU-4, p < 0.001. This is the main robust claim.
+- **1×: mixed:** 5 face wins, 4 ties, 3 baseline wins. Not a claim.
+- **Negation recall is robust** (every face seed is above every baseline seed).
+- **Question recall is NOT robust:** B0 seed 13 reaches 35 %. This claim was dropped from the abstract.
+- **Streaming:** with the learned detector, at 2× with 0.8 s pauses the stream BLEU-4 is B0 2.75, FaST 3.35, F-MBH 3.58; with no pauses it is 2.16, 3.09, 3.04. The boundary detector is the same for all three.
+- The paper now has a seed table (`tab:seeds`); the abstract uses mean ± std.
+
 ## Next
 
-1. Done: run 5 finished all regions. New: a combined mouth+eyebrows(+head) model; second seeds of F_mouth, F_eyebrows, FaST.
-2. Download each new model's `results.json`, `log.jsonl` and 1×/2× prediction TSVs; rerun
-   `.venv/bin/python -m islt.report runs/runs_v2 --out paper/results_table.tex` and paired bootstrap tests.
-3. Train a second seed of B0 and FaST; report mean ± standard deviation across seeds.
-4. Evaluate streaming boundaries and latency on iSign; fill the remaining paper `\todo{}` items.
-5. Verify every bibliography entry marked VERIFY and prepare the paper for submission.
+1. Demo FPS and latency on a laptop (download the F_mouth_brows_head `best.pt`).
+2. Gate analysis (`mean_gate`); qualitative examples.
+3. Verify the references; produce the Overleaf PDF.
+4. Journal strength:
+   - official WSLP split;
+   - T5-base;
+   - a second dataset;
+   - optionally more seeds of the face models.
