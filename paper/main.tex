@@ -8,6 +8,8 @@
 \usepackage{amssymb}
 \usepackage{graphicx}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
@@ -128,6 +130,8 @@ which region helps.
 fast-signing \emph{test} sets.
 
 \section{Method}
+\input{fig_architecture}
+Fig.~\ref{fig:arch} gives an overview of the system.
 
 \subsection{Input features}
 Each frame holds MediaPipe Holistic \citep{lugaresi2019mediapipe} keypoints: 33 body points, 21 points
@@ -243,7 +247,14 @@ rule and the learned detector.
 we trained the baseline B0 with three seeds and \fast{} and the final F-MBH model with two seeds each,
 and compare every face-model seed with every baseline seed (12 pairs; paired bootstrap, 1{,}000
 resamples; Table~\ref{tab:seeds}). Three results hold in all comparisons.
-\emph{(i) Fast signing.} At 2$\times$ the baseline seeds collapse to $1.55\pm0.02$ BLEU-4, while \fast{}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_speed.pdf}
+\caption{BLEU-4 on the iSign test set when the test clips are replayed faster (mean $\pm$ std over training seeds). The body+hands baseline loses a quarter of its score at 2$\times$; both face models lose 6--7\%, and every face seed beats every baseline seed at 2$\times$ ($p<0.001$).}
+\label{fig:speed}
+\end{figure}
+\emph{(i) Fast signing} (Fig.~\ref{fig:speed}). At 2$\times$ the baseline seeds collapse to $1.55\pm0.02$ BLEU-4, while \fast{}
 keeps $1.93\pm0.05$ and F-MBH $2.11\pm0.09$. All 12 pairs favour the face model ($+0.32$ to $+0.64$
 BLEU-4 and $+1.7$ to $+2.8$ chrF, all $p<0.001$). The baseline loses $24\pm9\%$ of its BLEU-4 from
 1$\times$ to 2$\times$, \fast{} $7\pm2\%$ and F-MBH $6\pm5\%$.
@@ -291,8 +302,15 @@ F-MBH, final (2) & $2.25\pm0.21$ & $\mathbf{2.11\pm0.09}$ & $\mathbf{6\pm5}$ & $
 \end{tabular}}
 \end{table}
 
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_regions.pdf}
+\caption{Facial-region ablation (seed 42): BLEU-4 at normal speed and at 2$\times$. Every region beats the no-face model B1 at both speeds ($p<0.01$); mouth and eyebrows help most, and the final model combines mouth, eyebrows and head pose.}
+\label{fig:regions}
+\end{figure}
 \paragraph{Which facial region matters} Each region model F-* adds one facial region to B1 and is
-trained identically (Table~\ref{tab:main}). \emph{Every region helps:} all four beat the no-face B1 at
+trained identically (Table~\ref{tab:main}, Fig.~\ref{fig:regions}). \emph{Every region helps:} all four beat the no-face B1 at
 both speeds ($p<0.01$, 1{,}000 paired bootstrap resamples). The ranking at normal speed is
 mouth (2.43 BLEU-4, 18.21 chrF) $\approx$ eyebrows (2.44, 18.13) $>$ head pose (2.28) $>$ eyes (2.11)
 $\approx$ full face (2.07). Mouth and eyebrows are statistically tied ($\Delta=+0.01$,
@@ -397,7 +415,14 @@ reliability filter that shuts the face channel when face tracking is unstable. W
 directly. The effects are small in absolute terms (about 0.01 on a mean of 0.30), so the gate is better
 described as a learned, channel-selective mixer than as an on/off switch for grammar.
 
-\paragraph{Streaming} We join five consecutive test sentences of a video into one stream, with
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_boundary.pdf}
+\caption{Sentence-boundary F1 on continuous iSign streams (five test sentences joined, 200 streams per setting) for the pause-threshold rule and the learned detector. The pause rule fails when signing speeds up or when there are no pauses; the learned detector stays at 85--92\% with pauses and 65--74\% without.}
+\label{fig:boundary}
+\end{figure}
+\paragraph{Streaming} (Fig.~\ref{fig:boundary}) We join five consecutive test sentences of a video into one stream, with
 pauses of 0.8, 0.4 or 0~s between sentences, replay it at 1--2$\times$, and translate with the final
 F-MBH model (200 streams per setting). With the pause rule, boundary F1 is 63\% at normal speed with
 0.8~s pauses but falls to 32--37\% when there are no pauses, and to 40--58\% at higher speed. The learned

@@ -320,6 +320,28 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 
 ---
 
+## 7.10 Figures (added 7 Dec 2026)
+
+The paper now has four figures. Each shows one main point at a glance, so a reviewer who only skims still sees the key results.
+
+| Figure | What it shows | Why it is there |
+|---|---|---|
+| **Fig. 1: Pipeline** (architecture diagram) | Camera → MediaPipe → manual stream (body, hands) and non-manual stream (face regions, head pose) → **gate** → multi-rate conv → Transformer → T5 → English text and speech. Below it, the boundary detector cuts the live stream into sentences. | Reviewers expect an overview diagram; it explains the whole system in 10 seconds. |
+| **Fig. 2: Speed robustness** (line chart) | BLEU-4 at 1×, 1.5× and 2× speed; mean ± std over seeds for the baseline, full face and final model. | Our **strongest, seed-robust** result: the baseline drops to 1.55 at 2×, the face models stay at 1.93–2.11. |
+| **Fig. 3: Face regions** (bar chart) | BLEU-4 at 1× and 2× for no face, each single region, the full face, and mouth+brows+head. | Shows at a glance that every region helps and that mouth and eyebrows help most (single seed; the caption says so). |
+| **Fig. 4: Sentence boundaries** (bar chart, 3 panels) | Boundary F1 of the pause rule vs the learned detector, for 0.8 s, 0.4 s and no pauses, at 3 speeds. | Shows clearly why the learned detector is needed: the pause rule collapses with fast or pause-free signing. |
+
+**Design choices:**
+- the colours are colour-blind-safe (checked with a validator);
+- every bar and line end carries its number, so the charts also work in black and white;
+- each chart has a single y-axis.
+
+The charts come straight from the result files, via `python -m islt.figures runs/runs_v2 --out paper/figs`, so they can't drift from the tables.
+
+**Possible future figures:** a per-frame plot of the gate over one example sentence (needs per-frame data from Kaggle), and a seed-scatter of negation recall.
+
+---
+
 ## 8. Limitations
 
 **What it says:** noisy face keypoints under occlusion; automatic grammar tags; joined-clip streams; iSign is research-only; no Deaf user study yet.
@@ -361,6 +383,8 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 ## Change log
 
 _Add one line every time the paper changes: date, what changed, why._
+
+- **7 Dec 2026 (figures):** added Fig. 1 (pipeline diagram, TikZ), Fig. 2 (BLEU-4 vs speed, mean ± std over seeds), Fig. 3 (face-region ablation), Fig. 4 (boundary F1, pause rule vs learned). Why: a journal paper needs visual evidence; each figure shows one main claim.
 
 - **7 Dec 2026 (format):**
   - paper converted from the ACL conference template to the IEEE journal template (IEEEtran): numbered citations, Index Terms, captions above tables, "Section" cross-references, author placeholders;
