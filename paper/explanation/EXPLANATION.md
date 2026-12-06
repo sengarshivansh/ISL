@@ -1,0 +1,303 @@
+# FaST-ISL paper: what it says and why we did it
+
+_A plain-language companion to `paper/main.tex`. Keep it updated whenever the paper changes (see "Change log" at the end).
+Later we convert it to PDF into `paper/explanation/pdf/`._
+
+**How to read this file:** it follows the paper section by section. For each part it says:
+- **What the paper says**: in simple words.
+- **Why we did it**: the reason for the decision.
+- **Strength**: what makes it convincing.
+- **Weakness / what a reviewer may ask**: and how we would answer.
+
+---
+
+## 0. Glossary (read this first)
+
+| Term | Meaning in simple words |
+|---|---|
+| **ISL** | Indian Sign Language. |
+| **Continuous translation** | Translating whole signed sentences into English sentences, not single isolated signs. |
+| **Keypoints / pose** | Instead of feeding raw video, we use MediaPipe to find body, hand and face points (x, y, z) in every frame. The model only sees these numbers. |
+| **MediaPipe Holistic** | Free Google software that finds 33 body points, 21 points per hand and 468 face points in each video frame. |
+| **iSign** | The big public ISL dataset (about 118k–127k video clips with English sentences). Our training and test data. |
+| **WSLP 2026** | A 2026 workshop with shared tasks on sign language translation; most recent ISL papers are there. |
+| **Non-manual markers** | Grammar shown with the face and head, not the hands: raised eyebrows (question), head shake (negation), mouth shapes. |
+| **BLEU-4** | Standard translation score (0–100). It counts how many 1-, 2-, 3- and 4-word sequences of our output also appear in the correct sentence. On iSign all systems score low (under 10). |
+| **chrF** | Like BLEU but on characters; more forgiving of small spelling or word-form differences. |
+| **ROUGE-L** | Measures the longest common word sequence between output and reference. |
+| **Baseline (B0)** | The "normal" system we compare against: body + hands only, like current ISL work. |
+| **Ablation** | Removing or changing one part at a time to see how much that part matters. |
+| **Seed** | The random starting number for training. Same model + different seed = slightly different result. Running several seeds shows whether a gain is real or luck. |
+| **mean ± std** | Average over seeds ± standard deviation (how much the seeds disagree). |
+| **Paired bootstrap / p-value** | A statistics test. We resample the 5,325 test sentences 1,000 times and check how often model A beats model B. p < 0.05 means "very unlikely to be luck"; p < 0.001 means "extremely unlikely". |
+| **95% CI** | Confidence interval: the range where the true difference probably lies. If it does not include 0, the difference is significant. |
+| **Recall (question / negation)** | Of all correct sentences that are questions (or contain "not"), how many our output also made a question (or negated). |
+| **Boundary F1** | How well the system finds where one sentence ends and the next begins (0–100 %). |
+| **Latency** | Delay between the end of a sentence and the English text appearing. |
+| **Gate** | A learned "valve" that decides how much face information to let into the model at each moment. |
+| **T5-small** | A pretrained English language model (from Google) that we use to write the English sentence. |
+| **fps** | Frames per second. |
+
+---
+
+## 1. Title
+
+**What it says:** "FaST-ISL: Face-aware, Speed-robust, Streaming Translation of Continuous Indian Sign Language".
+
+**Why:** the name lists our three ideas: **Fa** = face, **S** = speed, **T** = streaming/real-time. A reviewer sees the contribution from the title alone.
+
+**Weakness:** "face-aware" suggests the face is the main win. After the seed experiments, the face's robust win is at **fast signing and negation**, not at normal speed. The title is still accurate, but the abstract must be (and is) careful.
+
+---
+
+## 2. Abstract
+
+**What it says (short version):**
+1. ISL uses the face for grammar, but all recent ISL translators ignore the face, use one signing speed, and need pre-cut clips.
+2. We add (i) a gated face/head stream, (ii) speed robustness, (iii) a learned sentence-boundary detector for live signing.
+3. Normal-speed BLEU changes a lot from seed to seed, so it does not separate the systems.
+4. What holds across seeds: at **2× speed** our final model gets 2.11 ± 0.09 BLEU-4 vs 1.55 ± 0.02 for the baseline; **all 12 seed-vs-seed comparisons are significant**; face models lose only 6–7 % at 2× instead of 24 %; they keep more negations (51–57 % vs 42–47 %).
+5. Mouth and eyebrows are the most useful face regions; gate beats concatenation.
+6. Learned boundary detector: F1 65–74 % without pauses (pause rule: 32–37 %).
+7. Runs on a laptop CPU: up to 47 fps, 180–240 ms per sentence.
+
+**Why it is written this way:** we first wrote "FaST improves BLEU by 15 %". Later, training the baseline with more seeds showed that this 15 % was within luck (one baseline seed scored 2.35, better than FaST). **We rewrote the abstract to claim only what survives all seeds.** This is honest and it protects us from a reviewer who reruns our code and finds a different number.
+
+**Strength:** every number in the abstract is backed by multiple seeds and a significance test, except gate vs concat (marked "single seed").
+
+**Weakness / reviewer may ask:**
+- "Your absolute BLEU is very low (about 2)." Answer: all pose-based iSign systems are low; the original iSign baseline is 1.47. We compare against a matched baseline, and we say clearly we are **not** state of the art.
+- "Why should I care about 2× speed?" Answer: real signers vary speed; fast or fluent signing is exactly where live systems fail; a deployed system must handle it.
+
+---
+
+## 3. Introduction
+
+**What it says:** A real signer doesn't stop between sentences, doesn't sign at one fixed speed, and uses the face. Example: "You are going home." vs "Are you going home?" can have identical hands; only the eyebrows differ. Then three gaps found in the literature (face missing, speed fixed, no streaming) and our four contributions.
+
+**Why:** a journal paper must show a clear **research gap**. We reviewed all 24 WSLP 2026 papers plus recent ISL work; none uses the face, tests speed, or translates a live stream. Our contributions map one-to-one onto these gaps.
+
+**Strength:** the gap is concrete and checkable (we name the papers).
+
+**Weakness:** "We reviewed all papers" is a strong claim; references marked VERIFY in `references.bib` must be checked before submission. The contribution "non-manual evaluation" uses automatic tags (see Limitations).
+
+---
+
+## 4. Related Work
+
+**What it says:** four groups: ISL translation systems (all body+hands), real-time ISL systems (closed vocabulary or slow), non-manual feature work (other sign languages, or recognition only), speed perturbation (an old trick in speech recognition).
+
+**Why:** to show (a) we know the field, (b) nobody has done our combination on ISL translation. Citing FEA-SLT (face for Chinese/German sign language) shows the idea works elsewhere, which makes testing it on ISL a sensible step, not a random guess.
+
+**Weakness:** reviewers may name a paper we missed. We should do one more literature search right before submission.
+
+---
+
+## 5. Method
+
+### 5.1 Input features (five streams)
+
+**What it says:** from MediaPipe we take body, both hands, and **152 of the 468 face points** (lips, eyes, eyebrows, face outline, nose). We build five "streams": body, hands, face, head pose (6 numbers), and "present" flags (was each part detected?). Each stream is normalised (centred and scaled) and we add the frame-to-frame difference (motion).
+
+**Why each choice:**
+- **Keypoints instead of raw video:** much smaller, faster, works on a laptop, privacy-friendly (no images stored), and it is what iSign provides.
+- **152 face points, not 468:** the full mesh is mostly cheeks and forehead, which carry little grammar. The chosen regions are the ones linguists say matter.
+- **Normalising:** so a person sitting closer to the camera or to the left gives the same numbers.
+- **Face relative to the face centre:** so the face stream captures **expression**, not where the head is. Head position is captured separately by the head-pose stream.
+- **Motion (x_t − x_{t−1}):** signs are movements; giving the speed explicitly helps the model.
+- **"Present" flags:** MediaPipe sometimes loses a hand; the model must know "missing" ≠ "hand at position 0".
+
+**Weakness:** MediaPipe face points are noisy when hands cover the face, which happens often in ISL (Limitations).
+
+### 5.2 Gated face fusion
+
+**What it says:** body+hands become one vector m, face+head another vector f. A gate g (numbers between 0 and 1) decides how much of f is added: h = m + g × f. The gate starts mostly closed.
+
+**Why:**
+- Most of the time the face carries no grammar; only sometimes (a question, a "not") does it matter. A gate lets the model **open the face channel only when needed**, instead of mixing noisy face points into everything.
+- **Starts closed** so early training is like the baseline, and the face is only used if it really helps.
+- **Head pose gets its own projection:** 6 head numbers next to 304 face numbers would be drowned out. In our synthetic test, negation (head shake) only worked after this change.
+
+**Evidence:** gate 2.07 vs concatenation 1.64 BLEU-4 (p < 0.001).
+
+**Weakness:** gate vs concat has only **one seed**. And we have not yet shown *when* the gate opens (the "Gate behaviour" TODO; needs one Kaggle run).
+
+### 5.3 Speed-robust encoder
+
+**What it says:** three parallel temporal convolutions look at motion at three time scales (dilations 1, 2, 4), then a Transformer. During training, half of the clips are randomly sped up or slowed down (0.5× to 2×).
+
+**Why:** if a sign is made twice as fast, a single-scale filter misses it; multi-scale filters still match. Random speed changes in training (like speeding up audio in speech recognition) teach the model that speed doesn't change meaning.
+
+**Evidence:** at 2× the face models lose 6–7 %; the baseline loses 24 %.
+
+**Weakness:** augmentation costs a little at normal speed (FaST without augmentation scored 2.21 vs 2.07). We state this trade-off openly.
+
+### 5.4 Decoder (T5-small)
+
+**What it says:** the encoder output is fed into a pretrained T5-small, which writes the English sentence. Beam search with beam 4; repeated 3-word phrases are blocked.
+
+**Why:** iSign is small for learning English from scratch; a pretrained language model already "knows" English. A WSLP 2026 paper (Dhamecha et al.) used T5 too, so our results are comparable. T5-small keeps it fast enough for a laptop.
+
+**Weakness:** T5-base or larger could score higher; this is listed as journal work.
+
+### 5.5 Keeping the decoder grounded (word dropout + contrastive loss)
+
+**What it says:** the first baseline ignored the video and wrote generic sentences ("Page number 76"). Two fixes: hide 25 % of the previous words during training (word dropout), and an extra loss that pulls each video's encoding close to its own sentence (InfoNCE contrastive loss). Baseline went from 0.84 to 1.80 BLEU-4.
+
+**Why:** a strong language model can "cheat" by guessing typical sentences. Hiding words forces it to look at the signing; the contrastive loss forces the encoder to produce sentence-specific features.
+
+**Strength:** applied to **every** system, so comparisons stay fair.
+
+### 5.6 Streaming segmentation
+
+**What it says:**
+- **Pause rule (baseline):** cut a sentence when the hands are still for 0.6 s.
+- **Why it fails:** at 2× speed a 0.8 s pause becomes 0.4 s and is missed; fluent signers don't pause at all.
+- **Learned detector:** a tiny network (0.4M parameters, GRU) predicts frame by frame "did a sentence just end?". It looks 0.3 s ahead. Trained on joined iSign sentences with random speed and random (often zero) pauses.
+
+**Why:** live translation needs sentence boundaries; nobody in ISL had addressed it. A learned detector learns real end-of-sentence cues (hand positions, head movement) instead of relying on pauses.
+
+**Strength:** F1 65–74 % with no pauses vs 32–37 % for the pause rule; 85–92 % with pauses at every speed.
+
+**Weakness:** the test streams are made by joining clips from the same video, not real uninterrupted signing (Limitations).
+
+---
+
+## 6. Experimental setup
+
+**Data:** iSign v1.1, 127,237 clips. We split **by source video** (90/5/5 %), so no test sentence comes from a video seen in training.
+*Why:* if the same video's sentences are in both train and test, the model can memorise the signer and topic, and results look better than they are. Video-disjoint splitting is stricter and more honest.
+*Weakness:* it is our own split, not the official WSLP split, so numbers are not directly comparable with WSLP leaderboards. Running on the official split is planned journal work.
+
+**Systems:** B0 (baseline), B1 (+ speed), F-* (+ one face region), FaST (+ full face, gated), FaST-concat, FaST without augmentation.
+*Why:* each system changes **one thing**, so every difference can be traced to one cause (ablation design).
+
+**Training:** same optimiser, batch, epochs for everyone; best validation checkpoint; on Kaggle T4 GPUs.
+*Why:* fairness: only the tested component differs.
+
+**Metrics:** BLEU-4, chrF, ROUGE-L; plus tests at 1.5× and 2× speed; question/negation accuracy and recall; streaming boundary F1 and latency.
+*Why recall and not just accuracy:* only about 3 % of test sentences are questions and 10 % negations. A model that never asks questions still gets about 97 % "question accuracy". Recall shows whether questions/negations are actually produced.
+*Weakness:* tags come from English text ("?" and words like "not"), not from annotating the signing.
+
+---
+
+## 7. Results
+
+### 7.1 Main result paragraph (the first single-seed comparison)
+
+**What it says:** with one seed, FaST 2.07 vs baseline 1.80 (+15 %, p = 0.001); the face appeared to be the main source of the gain.
+
+**Important note (weakness we already know):** this paragraph was written **before** the seed experiments. The next paragraph ("Run-to-run variance") explains that these normal-speed gains are within seed variation. **To do before submission:** restructure so the paper leads with the seed-robust results and presents the single-seed numbers only as ablation detail.
+
+### 7.2 Run-to-run variance (seeds) + Table "Seed variation"
+
+**What it says:** baseline trained 3 times, FaST 2 times, final model (F-MBH) 2 times.
+- Normal speed: no clear winner (5 face wins, 4 ties, 3 baseline wins out of 12 pairs).
+- 2× speed: **all 12 pairs** favour the face models, p < 0.001.
+- Negation recall: every face seed beats every baseline seed.
+- Question recall: **not robust** (one baseline seed equals the face models), so we dropped that claim.
+
+**Why we did extra seeds:** the second baseline seed jumped from 1.80 to 2.35. That showed a single run can mislead. Journals (and good reviewers) expect multiple seeds; it is the most common reason ML papers get rejected for "unconvincing evidence".
+
+**Strength:** this is the most trustworthy part of the paper. We report even the claims that **failed** (question recall), which builds reviewer trust.
+
+**Weakness:** 2 seeds for face models is the minimum; 3 would be better if GPU time allows.
+
+### 7.3 Which facial region matters?
+
+**What it says:** each region added alone helps (all beat no-face, p < 0.01). Mouth ≈ eyebrows > head > eyes ≈ full face on BLEU. Full face is best for grammar (recall). Combining mouth + eyebrows + head (F-MBH) gets both: good BLEU and the best recall → our **final model**. Mouth+eyebrows (without head) was an odd low result, probably seed luck.
+
+**Why:** reviewers always ask "which part of the face matters?". It also matches linguistics: mouthing helps tell similar signs apart; eyebrows mark questions; head shakes mark negation.
+
+**Weakness:** single seeds for most region models; differences under about 0.3 BLEU-4 should not be over-interpreted (we say so).
+
+### 7.4 Gate versus concatenation
+
+**What it says:** gate 2.07 vs concat 1.64 (normal), 1.96 vs 1.70 (2×), both p < 0.001.
+
+**Why:** proves the gate design is better than the obvious simple alternative.
+
+**Weakness:** one seed. The gap (0.42) is larger than typical seed noise (about 0.3), which helps, but a second seed would be stronger.
+
+### 7.5 Fast signing
+
+**What it says:** speed augmentation alone barely helps; face alone makes speed robustness **worse**; only face + augmentation together are robust. Likely reason: facial movements are short and vanish when frames are skipped, unless the model saw sped-up faces in training.
+
+**Why it matters:** this interaction is an interesting scientific finding, not just a number.
+
+### 7.6 Non-manual grammar + Table "Examples"
+
+**What it says:** accuracy hardly changes (most sentences are statements), so we look at recall. Across all seeds: in 27 negated sentences both final-model seeds keep "not" and all three baselines lose it; only 3 cases go the other way. The table shows 4 examples, including one where "not" is right but the rest of the sentence is wrong.
+
+**Why show a failure example:** reviewers distrust papers with only perfect examples. Showing that content words are still often wrong is honest and matches the low BLEU.
+
+### 7.7 Gate behaviour (TODO)
+
+**Plan:** measure how open the gate is per frame and check whether it opens more in question/negation sentences. This would prove the gate "looks at the face when grammar needs it". Needs one short Kaggle run (test keypoints are only on Kaggle).
+
+### 7.8 Streaming + laptop speed
+
+**What it says:**
+- Learned detector clearly beats the pause rule (numbers in section 5.6).
+- With the same segments, the face models keep their lead at 2× (stream BLEU-4: baseline 2.75, FaST 3.35, final 3.58).
+- On an Apple M3 laptop CPU: MediaPipe 20 ms + detector 0.6 ms per frame (up to 47 fps; the model needs only 10 fps); translating a sentence takes 180–240 ms.
+
+**Why we measured on a laptop CPU:** the claim "real-time" must hold on normal hardware, not only on a Kaggle GPU. The speed test used a webcam video of random hand movements; for speed this is fine because timing does not depend on which signs are made.
+
+**Weakness:** one laptop only; no measurement on a low-end phone or older PC.
+
+### 7.9 Sanity check on synthetic data (Appendix)
+
+**What it says:** before using real data we built a fake sign language where questions are shown **only** by eyebrows and negation **only** by a head shake. The face model got these 100 % right; the no-face model was at chance.
+
+**Why:** proves the code works as designed. If the face model failed here, a bug would be the cause, not ISL. We say clearly these numbers test the implementation, not ISL.
+
+---
+
+## 8. Limitations
+
+**What it says:** noisy face keypoints under occlusion; automatic grammar tags; joined-clip streams; iSign is research-only; no Deaf user study yet.
+
+**Why have this section:** most venues require it, and listing weaknesses ourselves stops reviewers from treating them as hidden flaws.
+
+---
+
+## 9. Ethics
+
+**What it says:** build with Deaf communities; demo runs locally and only sends keypoints; it is a research prototype, not a replacement for interpreters.
+
+**Why:** sign language technology has a history of being built without Deaf input; reviewers check this.
+
+---
+
+## 10. Overall strengths and weaknesses (one-page summary)
+
+**Strengths**
+1. Clear, checked research gap (face, speed, streaming), all three addressed.
+2. Robust main claims with multiple seeds and significance tests.
+3. Honest reporting: failed claims (question recall, normal-speed BLEU) are stated, not hidden.
+4. Clean ablations: each system changes one thing.
+5. A working real-time system on a laptop CPU.
+
+**Weaknesses (and plan)**
+1. Low absolute BLEU (about 2), like all pose-based iSign work → not claiming state of the art; T5-base and the official WSLP split are planned.
+2. Our own video-disjoint split → add the official WSLP split.
+3. Few seeds for some ablations → more seeds if GPU time allows.
+4. Automatic grammar tags, no user study → annotated subset and a Deaf user study as future work.
+5. "Main result" paragraph still shows the old single-seed framing → restructure before submission.
+6. Gate behaviour not yet analysed → one Kaggle run.
+
+---
+
+## Change log
+
+_Add one line every time the paper changes: date, what changed, why._
+
+- **6 Dec 2026:** explanation file created, covering the paper as it stands (after run 8, laptop speed test and qualitative examples).
+- **6 Dec 2026 (earlier the same day):**
+  - abstract rewritten to mean ± std over seeds, because the third baseline seed confirmed that normal-speed BLEU varies too much;
+  - question-recall claim removed, because one baseline seed reached 35 %;
+  - seed table added;
+  - streaming comparison for all three models added;
+  - laptop speed (47 fps, 180–240 ms) added;
+  - negation example table added.
