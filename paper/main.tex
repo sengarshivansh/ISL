@@ -24,8 +24,8 @@
 
 \begin{abstract}
 Indian Sign Language (ISL) marks questions, negation and emphasis with the face and head, yet every
-recent continuous ISL-to-English translation system we survey (including all ISL systems at WSLP 2026)
-uses body and hand keypoints only. These systems are also trained and tested at one natural signing
+recent pose-based continuous ISL-to-English translation system we survey (including all ISL translation
+systems at WSLP 2026) uses body and hand keypoints only. These systems are also trained and tested at one natural signing
 speed, and they translate pre-cut clips rather than live, unsegmented signing. We present \fast{}, a
 pose-to-text translator that adds (i)~a gated face and head-pose stream, (ii)~speed robustness via a
 multi-rate temporal encoder and 0.5--2$\times$ temporal resampling, and (iii)~a learned, causal
@@ -56,10 +56,12 @@ are identical.
 
 The release of iSign \citep{joshi2024isign}, with more than 118k ISL video--English sentence pairs, and
 the WSLP shared tasks \citep{wslp2026findings} made continuous ISL-to-English translation a benchmarked
-task. Quality is still low: the best reported iSign BLEU-4 is below 10 \citep{roychowdhury2025motion},
-and the 2026 shared-task overview notes that official BLEU can sit at zero.
+task. Quality is still low: the best pose-based result on the iSign test set is 5.85 BLEU-4
+\citep{ahmed2026islim}, the best video-based result is 8.58 on a 10k-sentence subset
+\citep{roychowdhury2025motion}, and the 2026 shared-task overview notes that official BLEU can sit at
+zero.
 
-We reviewed the recent ISL recognition and translation literature, including all 24 papers of the WSLP
+We reviewed the recent ISL recognition and translation literature, including all papers of the WSLP
 2026 proceedings, and find three gaps (\S\ref{sec:related}):
 \begin{enumerate}
 \item \textbf{The face is missing.} Pose-based ISL translators keep 33 body and 42 hand points and drop
@@ -91,24 +93,27 @@ We reviewed the recent ISL recognition and translation literature, including all
 \section{Related Work}\label{sec:related}
 
 \paragraph{ISL translation.} iSign \citep{joshi2024isign} provides MediaPipe Holistic poses and
-English sentences; its baselines reach BLEU-4 around 1.5. PoseStitch-SLT \citep{posestitch2025} and
-motion-aware modelling \citep{roychowdhury2025motion} raise this to 3.4 and 8.6. At WSLP 2026,
+English sentences; its best pose baseline reaches 1.47 BLEU-4. PoseStitch-SLT \citep{posestitch2025}
+raises pose-based BLEU-4 to 3.43 with template-generated pre-training data, and motion-aware modelling
+\citep{roychowdhury2025motion} reaches 8.58 from RGB video and optical flow on a 10k-sentence subset of
+iSign. At WSLP 2026,
 \citet{dhamecha2026temporal} feed body and hand keypoints with frame differences into T5;
-ISLiM \citep{ahmed2026islim} is a compact end-to-end model (iSign BLEU-4 5.85);
+ISLiM \citep{ahmed2026islim} is a compact end-to-end model (iSign BLEU-4 5.85) that runs a pre-cut
+clip in about 0.4\,s on a smartphone CPU;
 \citet{shrestha2026contrastive} add contrastive grounding; \citet{elaswad2026articulator} transfer ASL
-models to ISL. None of these uses face features, varies signing speed, or translates a live stream.
+models to ISL. None of the pose-based systems uses face keypoints, and none of these works varies
+signing speed or segments a live, unsegmented stream.
 
 \paragraph{Real-time ISL systems.} SignFlow \citep{geetha2025signflow} recognises continuous ISL in a
-fixed e-governance vocabulary from RGB, pose and hand input and outputs glosses. ISL-CA
-\citep{nedungadi2025islca} is a closed-domain chatbot with 6.5\,s mean response time.
+fixed vocabulary from RGB and pose input and outputs glosses. ISL-CA
+\citep{nedungadi2025islca} is a closed-domain e-governance assistant with a 6.53\,s mean response time.
 \citet{srivastava2024continuous} classify a small set of phrases from Holistic landmarks including the
 face, but do not translate open sentences.
 
 \paragraph{Non-manual features.} \citet{pham2025facial} find the mouth to be the most informative facial
-region for recognition and report that few prior works used the face. FEA-SLT \citep{tu2026feaslt}
-adds facial expressions to gloss-free translation on PHOENIX14T and CSL-Daily. A review of low-resource
-sign language processing lists the neglect of non-manual features among its core challenges
-\citep{lowresource2026review}. Our work brings this question to ISL translation from pose and asks
+region for isolated-sign recognition from video and note that the role of the face remains
+underexplored. FEA-SLT \citep{tu2026feaslt} adds facial expressions to gloss-free translation on
+PHOENIX14T and CSL-Daily. Our work brings this question to ISL translation from pose and asks
 which region helps.
 
 \paragraph{Speed perturbation.} Changing playback speed is a standard augmentation in speech recognition

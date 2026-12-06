@@ -79,7 +79,9 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 
 **Strength:** the gap is concrete and checkable (we name the papers).
 
-**Weakness:** "We reviewed all papers" is a strong claim; references marked VERIFY in `references.bib` must be checked before submission. The contribution "non-manual evaluation" uses automatic tags (see Limitations).
+**Weakness:** "We reviewed all papers" is a strong claim. (All references were checked on 7 Dec 2026; see section 4.) The contribution "non-manual evaluation" uses automatic tags (see Limitations).
+
+**Careful wording (after the reference check):** we say "every recent **pose-based** ISL translator ignores the face", not "every ISL translator". One strong system (8.58 BLEU) works from raw RGB video, which contains the face implicitly, and it was tested on a 10k-sentence **subset** of iSign. The best pose-based result on the full test set is ISLiM's 5.85.
 
 ---
 
@@ -89,7 +91,14 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 
 **Why:** to show (a) we know the field, (b) nobody has done our combination on ISL translation. Citing FEA-SLT (face for Chinese/German sign language) shows the idea works elsewhere, which makes testing it on ISL a sensible step, not a random guess.
 
-**Weakness:** reviewers may name a paper we missed. We should do one more literature search right before submission.
+**Reference check (7 Dec 2026):** every recent reference was opened on the ACL Anthology, arXiv, IEEE, Springer, Nature or ACM pages, and the authors, titles, venues and numbers were corrected. What changed:
+- **Removed** a 2026 arXiv review on low-resource sign languages: arXiv **withdrew** it for not meeting its quality standards. A withdrawn paper must not be cited.
+- **Corrected:** the motion-aware paper's 8.58 BLEU is from **video** on a **10k subset**, not the full iSign set from pose. The text now says so.
+- **Corrected the title** of the ISL-CA paper (Scientific Reports); its 6.53 s response time is confirmed.
+- **Added a fair point:** ISLiM runs a clip in about 0.4 s on a phone CPU. It is fast, but it still needs pre-cut clips, so our "no live segmentation" gap still holds.
+- **Completed** all author lists, pages and DOIs; no "VERIFY" notes are left.
+
+**Weakness:** reviewers may name a paper we missed. Do one more quick literature search right before submission.
 
 ---
 
@@ -321,6 +330,13 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 
 _Add one line every time the paper changes: date, what changed, why._
 
+- **7 Dec 2026 (references):**
+  - all recent references checked online and corrected;
+  - withdrawn arXiv review removed;
+  - 8.58 BLEU correctly described as video on a 10k subset;
+  - "pose-based" added to the abstract's gap claim;
+  - ISLiM's phone latency mentioned;
+  - "24 papers" changed to "all papers".
 - **7 Dec 2026:**
   - Results section restructured: "Main result" now leads with the seed-robust results (2×, negation, streaming) and states what doesn't hold (normal-speed BLEU, question recall);
   - the old "+15 %" single-seed paragraph and the separate "Run-to-run variance" paragraph merged into it;
