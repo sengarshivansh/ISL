@@ -183,25 +183,37 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 
 ## 7. Results
 
-### 7.1 Main result paragraph (the first single-seed comparison)
+### 7.1 Main result: what holds across seeds (+ Table "Seed variation")
 
-**What it says:** with one seed, FaST 2.07 vs baseline 1.80 (+15 %, p = 0.001); the face appeared to be the main source of the gain.
+**What it says:** we trained the baseline 3 times (3 seeds) and FaST and the final model (F-MBH) 2 times each, and compared every face-model run with every baseline run (12 comparisons).
 
-**Important note (weakness we already know):** this paragraph was written **before** the seed experiments. The next paragraph ("Run-to-run variance") explains that these normal-speed gains are within seed variation. **To do before submission:** restructure so the paper leads with the seed-robust results and presents the single-seed numbers only as ablation detail.
+**Three results hold in all 12 comparisons:**
+1. **Fast signing (2×):**
+   - baseline 1.55 ± 0.02 BLEU-4;
+   - FaST 1.93 ± 0.05;
+   - final model 2.11 ± 0.09;
+   - all p < 0.001;
+   - the baseline loses 24 % of its score when signing is twice as fast, the face models only 6–7 %.
+2. **Negation:** every face run keeps more "not" sentences (51–57 %) than every baseline run (42–47 %).
+3. **Streaming:** on continuous signing at 2×, the face models also lead (3.35 and 3.58 vs 2.75).
 
-### 7.2 Run-to-run variance (seeds) + Table "Seed variation"
+**Two results that do NOT hold, and the paper says so:**
+- **Normal-speed BLEU:** the seeds differ too much (the baseline ranges from 1.80 to 2.35). Of the 12 comparisons, 5 favour the face model, 4 are ties and 3 favour the baseline, so **no claim** is made.
+- **Question recall:** one baseline seed is as good as the face models.
 
-**What it says:** baseline trained 3 times, FaST 2 times, final model (F-MBH) 2 times.
-- Normal speed: no clear winner (5 face wins, 4 ties, 3 baseline wins out of 12 pairs).
-- 2× speed: **all 12 pairs** favour the face models, p < 0.001.
-- Negation recall: every face seed beats every baseline seed.
-- Question recall: **not robust** (one baseline seed equals the face models), so we dropped that claim.
+**Why it is written this way:** this paragraph used to say "+15 % BLEU" from a single run. More seeds showed that number was partly luck. A paper should **lead with what is solid**, so the section now opens with the seed-robust results. The single-run numbers moved to an "Ablations (single seed)" paragraph.
 
-**Why we did extra seeds:** the second baseline seed jumped from 1.80 to 2.35. That showed a single run can mislead. Journals (and good reviewers) expect multiple seeds; it is the most common reason ML papers get rejected for "unconvincing evidence".
+**Strength:** the strongest, most defensible section of the paper. Admitting the failed claims makes reviewers trust the rest.
 
-**Strength:** this is the most trustworthy part of the paper. We report even the claims that **failed** (question recall), which builds reviewer trust.
+**Weakness:** only 2 seeds for the face models (3 would be better).
 
-**Weakness:** 2 seeds for face models is the minimum; 3 would be better if GPU time allows.
+### 7.2 Ablations (single seed)
+
+**What it says:** the component-by-component comparisons (B0 vs B1 vs FaST vs FaST w/o aug) use one run each, so differences under about 0.3 BLEU-4 at normal speed are called **inconclusive**. Still clear with one seed:
+- adding the face helps at 2× (+0.30, p < 0.001), which agrees with the multi-seed result;
+- speed augmentation is a **trade-off**: slightly worse at normal speed, clearly better at 2×. We keep it because real signing is often fast.
+
+**Why:** ablations show *which part* causes the effect, but training every variant 3 times would cost too much GPU time. So we label them clearly as single-seed.
 
 ### 7.3 Which facial region matters?
 
@@ -300,7 +312,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 2. Our own video-disjoint split → add the official WSLP split.
 3. Few seeds for some ablations → more seeds if GPU time allows.
 4. Automatic grammar tags, no user study → annotated subset and a Deaf user study as future work.
-5. "Main result" paragraph still shows the old single-seed framing → restructure before submission.
+5. Done: the "Main result" section now leads with the seed-robust results; the single-seed ablations are labelled as such.
 6. The gate analysis shows small effects and an unproven noise-filter hypothesis → the paper words it carefully; a direct test (gate vs face-tracking confidence) is possible future work.
 
 ---
@@ -308,6 +320,12 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 ## Change log
 
 _Add one line every time the paper changes: date, what changed, why._
+
+- **7 Dec 2026:**
+  - Results section restructured: "Main result" now leads with the seed-robust results (2×, negation, streaming) and states what doesn't hold (normal-speed BLEU, question recall);
+  - the old "+15 %" single-seed paragraph and the separate "Run-to-run variance" paragraph merged into it;
+  - single-seed comparisons moved into a paragraph titled "Ablations (single seed)".
+  - Why: lead with what is solid; avoid a claim the seeds contradict.
 
 - **6 Dec 2026 (night):**
   - gate-behaviour paragraph filled (Kaggle CPU run, 9 models, `gate_analysis.json`);

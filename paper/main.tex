@@ -227,42 +227,39 @@ rule and the learned detector.
 
 \input{results_table}
 
-\paragraph{Main result.} \fast{} reaches 2.07 BLEU-4 against 1.80 for the body+hands baseline, a 15\%
-relative gain, and also improves chrF (17.20 vs.\ 16.90) and ROUGE-L (14.26 vs.\ 13.64). A paired
-bootstrap over the 5{,}325 test clips (1{,}000 resamples) gives a BLEU-4 gain of $+0.27$ (95\% CI
-$[0.11, 0.43]$, $p=0.001$) and a chrF gain of $+0.30$ ($[0.13, 0.46]$, $p<0.001$). Both systems exceed
-the 1.47 BLEU-4 of the original iSign pose baseline \citep{joshi2024isign}, but remain far below the best
-shared-task systems, so these are gains over a matched baseline, not a new state of the art. \fast{}
-differs from B0 in both the face stream and the speed-robust encoder, so two further runs separate
-them (Table~\ref{tab:main}): B1 adds only the multi-rate encoder and speed augmentation, and
-\fast{}~w/o~aug adds the face stream and multi-rate encoder without augmentation.
+\paragraph{Main result: what holds across seeds.} Because single training runs on iSign vary a lot,
+we trained the baseline B0 with three seeds and \fast{} and the final F-MBH model with two seeds each,
+and compare every face-model seed with every baseline seed (12 pairs; paired bootstrap, 1{,}000
+resamples; Table~\ref{tab:seeds}). Three results hold in all comparisons.
+\emph{(i) Fast signing.} At 2$\times$ the baseline seeds collapse to $1.55\pm0.02$ BLEU-4, while \fast{}
+keeps $1.93\pm0.05$ and F-MBH $2.11\pm0.09$. All 12 pairs favour the face model ($+0.32$ to $+0.64$
+BLEU-4 and $+1.7$ to $+2.8$ chrF, all $p<0.001$). The baseline loses $24\pm9\%$ of its BLEU-4 from
+1$\times$ to 2$\times$, \fast{} $7\pm2\%$ and F-MBH $6\pm5\%$.
+\emph{(ii) Negation.} Every face seed keeps more negations (recall 51--57\%) than every baseline seed
+(42--47\%).
+\emph{(iii) Streaming.} With the same learned segmentation, the face models also lead on continuous
+signing at 2$\times$ (stream BLEU-4 3.35 and 3.58 vs.\ 2.75; \S\ref{sec:streaming-results}).
 
-\emph{The face stream is the main source of the gain.} With the encoder and augmentation held fixed
-(B1 vs.\ \fast{}), adding the face raises BLEU-4 by $+0.16$ at normal speed (95\% CI $[0.00, 0.33]$,
-$p=0.02$; chrF $+0.24$, $p=0.003$) and by $+0.30$ at 2$\times$ ($[0.14, 0.47]$, $p<0.001$). Without
-augmentation the face gain over B0 is even larger at normal speed: \fast{}~w/o~aug reaches 2.21 BLEU-4
-($+0.41$, $[0.25, 0.57]$, $p<0.001$). The multi-rate encoder
-and augmentation alone (B0 vs.\ B1) give only $+0.11$ BLEU-4, which is not significant ($p=0.11$).
+Two results do \emph{not} hold, and we report them as such. At normal speed the seeds differ by up to
+0.55 BLEU-4: B0 gives 1.80, 2.35 and 2.05 ($2.07\pm0.27$), F-MBH 2.40 and 2.10 ($2.25\pm0.21$), and only
+\fast{} is stable (2.07 twice). Of the 12 normal-speed pairs, five favour the face model, four are ties
+and three favour the baseline, so we make no normal-speed BLEU claim. Question recall is also not
+robust: the third baseline seed reaches 35\%, the same as the face models (34--36\%). All systems
+exceed the 1.47 BLEU-4 of the original iSign pose baseline \citep{joshi2024isign} but remain far below
+the best shared-task systems, so these are gains over a matched baseline, not a new state of the art.
 
+\paragraph{Ablations (single seed).} The remaining comparisons use one seed per system (seed 42,
+Table~\ref{tab:main}) and should be read with the run-to-run variation above in mind: we treat
+differences below about 0.3 BLEU-4 at normal speed as inconclusive. \fast{} differs from B0 in both the
+face stream and the speed-robust encoder; B1 adds only the multi-rate encoder and speed augmentation,
+and \fast{}~w/o~aug adds the face stream and multi-rate encoder without augmentation. The multi-rate
+encoder and augmentation alone (B0 vs.\ B1) give $+0.11$ BLEU-4 at normal speed ($p=0.11$); adding the
+face to B1 gives $+0.16$ ($p=0.02$) at normal speed, both within seed variation, but $+0.30$ at 2$\times$
+($[0.14, 0.47]$, $p<0.001$), in line with the seed-robust 2$\times$ result.
 \emph{Speed augmentation is a trade-off.} Removing it from \fast{} improves normal-speed BLEU-4 by
-0.14 (95\% CI $[-0.01, 0.29]$, $p=0.03$) and chrF by 0.43 ($p<0.001$), but at
-2$\times$ the augmented model is clearly better ($+0.27$ BLEU-4, $[0.09, 0.45]$, $p=0.001$; $+1.75$
-chrF). We keep augmentation in the full system because the demo targets fast, natural signing; a
-deployment that only sees normal-speed signing should drop it.
-
-\paragraph{Run-to-run variance.} We trained the baseline B0 with three seeds and \fast{} and the
-final F-MBH model with two seeds each (Table~\ref{tab:seeds}). At normal speed the seeds differ a lot:
-B0 gives 1.80, 2.35 and 2.05 BLEU-4 ($2.07\pm0.27$), F-MBH 2.40 and 2.10 ($2.25\pm0.21$), and only
-\fast{} is stable (2.07 and 2.07). Of the 12 face-seed vs.\ baseline-seed pairs at normal speed, five
-favour the face model, four are ties and three favour the baseline, so the single-seed normal-speed
-gains reported above, including the B1-vs-\fast{} face comparison, are within run-to-run variance.
-At 2$\times$ the picture is different and consistent: the baseline seeds collapse to the same
-$1.55\pm0.02$, while \fast{} keeps $1.93\pm0.05$ and F-MBH $2.11\pm0.09$. All 12 pairs favour the
-face model at 2$\times$ ($+0.32$ to $+0.64$ BLEU-4 and $+1.7$ to $+2.8$ chrF, all $p<0.001$, 1{,}000
-paired bootstrap resamples). The baseline loses $24\pm9\%$ of its BLEU-4 at 2$\times$, \fast{}
-$7\pm2\%$ and F-MBH $6\pm5\%$. Negation recall is also higher for every face seed (51--57\%) than for
-every baseline seed (42--47\%). Question recall is not: the third baseline seed reaches 35\%, the
-same as the face models (34--36\%), so the earlier question-recall gain does not hold across seeds.
+0.14 ($[-0.01, 0.29]$) and chrF by 0.43 ($p<0.001$), but at 2$\times$ the augmented model is clearly
+better ($+0.27$ BLEU-4, $[0.09, 0.45]$, $p=0.001$; $+1.75$ chrF). We keep augmentation because the demo
+targets fast, natural signing; a deployment that only sees normal-speed signing could drop it.
 
 \begin{table}[t]
 \centering
@@ -321,7 +318,7 @@ the gated \fast{} scores 2.07 BLEU-4 versus 1.64 for concatenation at normal spe
 ($+0.26$, $[0.12, 0.39]$, $p<0.001$). This supports learned gating over plain concatenation in
 the matched experiment; a further seed is needed to assess run-to-run variation.
 
-\paragraph{Fast signing.} At 2$\times$ speed the baseline keeps 85\% of its BLEU-4 (1.53) while
+\paragraph{Fast signing (single seed).} At 2$\times$ speed the baseline keeps 85\% of its BLEU-4 (1.53) while
 \fast{} keeps 95\% (1.96); at 1.5$\times$ neither loses accuracy. The gap at 2$\times$ is larger than at
 normal speed: $+0.43$ BLEU-4 (95\% CI $[0.27, 0.59]$) and $+2.22$ chrF ($[2.03, 2.41]$), both $p<0.001$. The
 ablation shows an interaction between the face and augmentation. Augmentation alone barely changes
@@ -330,7 +327,7 @@ robustness (B1 keeps 87\% at 2$\times$, B0 85\%), and the face stream alone make
 likely reason is that facial cues (mouthing, brow movement) are short events that disappear when frames
 are dropped, unless the model has seen sped-up faces during training.
 
-\paragraph{Non-manual grammar.} Question and negation \emph{accuracy} barely moves (94.3$\to$94.8\%
+\paragraph{Non-manual grammar.} With one seed per system, question and negation \emph{accuracy} barely moves (94.3$\to$94.8\%
 and 85.8$\to$86.3\%) because most test sentences are neither, so always predicting a statement already
 scores high. \emph{Recall} is more telling: \fast{} produces a question for 35\% of the 169 question
 references (baseline 27\%) and a negation for 55\% of the 530 negated references (baseline 42\%), and
@@ -388,7 +385,7 @@ reliability filter that shuts the face channel when face tracking is unstable. W
 directly. The effects are small in absolute terms (about 0.01 on a mean of 0.30), so the gate is better
 described as a learned, channel-selective mixer than as an on/off switch for grammar.
 
-\paragraph{Streaming.} We join five consecutive test sentences of a video into one stream, with
+\paragraph{Streaming.}\label{sec:streaming-results} We join five consecutive test sentences of a video into one stream, with
 pauses of 0.8, 0.4 or 0~s between sentences, replay it at 1--2$\times$, and translate with the final
 F-MBH model (200 streams per setting). With the pause rule, boundary F1 is 63\% at normal speed with
 0.8~s pauses but falls to 32--37\% when there are no pauses, and to 40--58\% at higher speed. The learned
