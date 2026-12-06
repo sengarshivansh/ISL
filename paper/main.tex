@@ -41,8 +41,8 @@ significant ($p<0.001$). The face models lose 6--7\% of their BLEU-4 at 2$\times
 they recover more negations (recall 51--57\% vs.\ 42--47\%). A region ablation finds the mouth and
 eyebrows most useful. Gated fusion beats concatenation (2.07 vs.\ 1.64, single seed). On
 continuous signing, the learned boundary detector raises sentence-boundary F1 from 32--37\% to
-65--74\% when the signer does not pause, and from 58\% to 92\% at 2$\times$ speed. The full system runs at \todo{fps} on
-a laptop CPU with \todo{ms}~ms model latency per sentence. Code, configs and the demo are released.
+65--74\% when the signer does not pause, and from 58\% to 92\% at 2$\times$ speed. On a laptop CPU the full
+pipeline processes camera frames at up to 47 fps and translates a finished sentence in 180--240~ms. Code, configs and the demo are released.
 \end{abstract}
 
 \section{Introduction}
@@ -352,8 +352,13 @@ stream BLEU-4 rises accordingly (e.g.\ 3.58 vs.\ 2.08 at 2$\times$ with 0.8~s pa
 per sentence is 216--302~ms on a Kaggle T4. The boundary detector does not depend on the translator, so
 the same segments are passed to B0 and \fast{}; with learned segmentation the face models keep the lead
 at speed, as on single sentences (stream BLEU-4 at 2$\times$ with 0.8~s pauses: B0 2.75, \fast{} 3.35,
-F-MBH 3.58; with no pauses: 2.16, 3.09, 3.04). \todo{FPS of the full demo on a laptop CPU (MediaPipe +
-model: 26\,ms per frame measured so far on an Apple M3).}
+F-MBH 3.58; with no pauses: 2.16, 3.09, 3.04). \emph{Speed on a laptop.} On an Apple M3 CPU (4 PyTorch threads, no GPU), with a 40~s
+webcam recording at 1620$\times$1080, MediaPipe Holistic takes 20.4~ms per frame (95th percentile
+21.8~ms) and the boundary detector 0.6~ms, so keypoints and segmentation run at up to 47 frames per
+second, well above the 10~fps the model uses. Translating a finished sentence with beam search (beam 4)
+takes 180, 215 and 241~ms on average for 3, 5 and 8~s sentences (95th percentile at most 314~ms).
+The time from the end of a sentence to its text is therefore the detector's 0.3~s look-ahead plus
+about a quarter of a second.
 
 \paragraph{Sanity check on controlled data.} Before training on iSign we verified the pipeline on a
 synthetic sign language in the same keypoint format, where some meaning is carried \emph{only} by the
