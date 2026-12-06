@@ -41,20 +41,24 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 
 ---
 
-## Paper format (IEEE)
+## Paper format (IEEE conference style, same as our group's earlier paper)
 
-**What:** the paper uses the official IEEE journal template (`IEEEtran`):
-- two columns;
-- numbered references [1], [2], …;
-- an "Index Terms" keyword list after the abstract;
-- table captions above the tables;
-- a large first letter in the Introduction.
+**What:** the paper copies the format of the team's earlier RVCE paper ("How Many Bits Does a Flow-Based Intrusion Detector Need?", `~/Downloads/paper_final.pdf`):
+- IEEE conference template, two columns, no running header;
+- four authors side by side with italic names:
+  - **Dr. Smriti Srivastava**, Associate Professor, Computer Science and Engineering, R. V. College of Engineering, Bengaluru (smritis@rvce.edu.in);
+  - **Gauri**, **Shivansh Shekhar** and **Surjojoti Som**, Electronics and Communication, RVCE;
+- **"Abstract:"** and **"Index Terms:"** in bold italic with a colon, and the abstract text in bold;
+- the Introduction ends with "This paper makes the following contributions:", the bullets, and a roadmap ("Section II covers…");
+- Results use lettered subsections (A. Main Result Across Seeds, B. Ablations, …), and short headings are italic run-in text ("Data.", "Training.");
+- captions read "Figure 1." and "Table 1." (Arabic numbers), with table captions above the tables;
+- sections run Limitations → **Conclusion** → Ethics → References (small font).
 
-**Why:** the target journal is IEEE Access (realistic) or an IEEE Transactions journal (stretch), and both use this style. Writing in IEEE format now means less reformatting at submission.
+**Why:** the group already used this format in a previous paper, so the two papers look consistent.
 
-**Still to do before submission:**
-- add the real author names, affiliations and e-mail (placeholders now say "First Author", and so on);
-- IEEE Access has its own slightly different template (`ieeeaccess.cls`, from the IEEE Access author centre). Moving into it is mechanical: the text, tables and references stay the same.
+**New section: Conclusion (VII):** it sums up honestly: the gains are in fast signing, negation and live segmentation, not in normal-speed BLEU. It also lists future work: the official WSLP split, bigger decoders, a second sign language, a hand-annotated non-manual test set, and a Deaf user study.
+
+**Before submission:** check the target venue's own template (for example `ieeeaccess.cls` for IEEE Access) and move the text over. The content stays the same.
 
 ---
 
@@ -383,6 +387,10 @@ The charts come straight from the result files, via `python -m islt.figures runs
 ## Change log
 
 _Add one line every time the paper changes: date, what changed, why._
+
+- **7 Dec 2026 (format and authors):**
+  - format matched to the group's earlier paper (`paper_final.pdf`): IEEE conference style, 4-author row, "Abstract:"/"Index Terms:", lettered result subsections, "Figure n."/"Table n." captions, contributions with a roadmap, and a new Conclusion section;
+  - authors: Dr. Smriti Srivastava (first), Gauri, Shivansh Shekhar, Surjojoti Som.
 
 - **7 Dec 2026 (figures):** added Fig. 1 (pipeline diagram, TikZ), Fig. 2 (BLEU-4 vs speed, mean ± std over seeds), Fig. 3 (face-region ablation), Fig. 4 (boundary F1, pause rule vs learned). Why: a journal paper needs visual evidence; each figure shows one main claim.
 

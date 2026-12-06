@@ -1,5 +1,6 @@
-% FaST-ISL paper draft (IEEE journal format, IEEEtran). Build: cd paper && tectonic -X compile main.tex
-\documentclass[journal]{IEEEtran}
+% FaST-ISL paper (IEEE conference format, following the group's earlier RVCE paper).
+% Build: cd paper && tectonic -X compile main.tex
+\documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
@@ -12,6 +13,12 @@
 \usetikzlibrary{positioning,calc,arrows.meta}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+\usepackage[font=footnotesize,labelsep=period,compatibility=false]{caption}
+\captionsetup[figure]{name=Figure,justification=justified,singlelinecheck=false}
+\captionsetup[table]{name=Table,justification=centering,skip=4pt}
+\renewcommand{\thetable}{\arabic{table}}
+% run-in italic paragraph headings, as in the reference format ("Data and detector.")
+\renewcommand{\paragraph}[1]{\par\smallskip\noindent\textit{#1.}\enspace\ignorespaces}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\fast}{FaST-ISL}
 
@@ -19,15 +26,36 @@
 
 \title{\fast: Face-aware, Speed-robust, Streaming Translation of Continuous Indian Sign Language}
 
-\author{First~Author,~Second~Author,~and~Third~Author% TODO before submission: real names
-\thanks{The authors are with [Department, Institution, City, India] (e-mail: [corresponding author e-mail]).}}
-
-\markboth{Manuscript draft}{\fast: Face-aware, Speed-robust, Streaming ISL Translation}
+\author{
+\IEEEauthorblockN{\small\textit{Dr. Smriti Srivastava}}
+\IEEEauthorblockA{\footnotesize Associate Professor\\
+Computer Science and Engineering\\
+R. V. College of Engineering\\
+Bengaluru, India\\
+smritis@rvce.edu.in}
+\and
+\IEEEauthorblockN{\small\textit{Gauri}}
+\IEEEauthorblockA{\footnotesize Electronics and Communication\\
+R. V. College of Engineering\\
+Bengaluru, India\\
+gauri.ec23@rvce.edu.in}
+\and
+\IEEEauthorblockN{\small\textit{Shivansh Shekhar}}
+\IEEEauthorblockA{\footnotesize Electronics and Communication\\
+R. V. College of Engineering\\
+Bengaluru, India\\
+shivanshshekhar.ec23@rvce.edu.in}
+\and
+\IEEEauthorblockN{\small\textit{Surjojoti Som}}
+\IEEEauthorblockA{\footnotesize Electronics and Communication\\
+R. V. College of Engineering\\
+Bengaluru, India\\
+surjojotisom.ec23@rvce.edu.in}
+}
 
 \maketitle
 
-\begin{abstract}
-Indian Sign Language (ISL) marks questions, negation and emphasis with the face and head, yet every
+\noindent{\bfseries\boldmath\textit{Abstract}: Indian Sign Language (ISL) marks questions, negation and emphasis with the face and head, yet every
 recent pose-based continuous ISL-to-English translation system we survey (including all ISL translation
 systems at WSLP 2026) uses body and hand keypoints only. These systems are also trained and tested at one natural signing
 speed, and they translate pre-cut clips rather than live, unsegmented signing. We present \fast{}, a
@@ -46,17 +74,17 @@ they recover more negations (recall 51--57\% vs.\ 42--47\%). A region ablation f
 eyebrows most useful. Gated fusion beats concatenation (2.07 vs.\ 1.64, single seed). On
 continuous signing, the learned boundary detector raises sentence-boundary F1 from 32--37\% to
 65--74\% when the signer does not pause, and from 58\% to 92\% at 2$\times$ speed. On a laptop CPU the full
-pipeline processes camera frames at up to 47 fps and translates a finished sentence in 180--240~ms. Code, configs and the demo are released.
-\end{abstract}
+pipeline processes camera frames at up to 47 fps and translates a finished sentence in 180--240~ms. Code, configs and the demo are released.}
 
-\begin{IEEEkeywords}
-Indian Sign Language, sign language translation, non-manual markers, facial features, speed robustness,
-streaming segmentation, pose estimation, real-time systems.
-\end{IEEEkeywords}
+\smallskip
+
+\noindent{\bfseries\textit{Index Terms}: Indian Sign Language, sign language translation, non-manual
+markers, facial features, speed robustness, streaming segmentation, pose estimation, real-time systems,
+iSign}
 
 \section{Introduction}
 
-\IEEEPARstart{A}{} person signing to a camera does not stop between sentences, does not sign at a fixed speed, and
+A person signing to a camera does not stop between sentences, does not sign at a fixed speed, and
 does not express everything with the hands. Sign languages use \emph{non-manual markers}---eyebrow
 raises, head shakes, mouth shapes---as grammar: in ISL, raised eyebrows typically mark a yes/no question
 and a head shake marks negation \citep{joshi2024isign}. A translator that discards the face cannot, in
@@ -84,7 +112,7 @@ We reviewed the recent ISL recognition and translation literature, including all
   \citep{nedungadi2025islca}.
 \end{enumerate}
 
-\paragraph{Contributions}
+This paper makes the following contributions:
 \begin{itemize}
 \item \fast{}, a pose-to-English translator with a \emph{gated} face/head stream that can open only when
   the face carries meaning, and an ablation of which facial region (mouth, eyes, eyebrows, head pose)
@@ -98,6 +126,9 @@ We reviewed the recent ISL recognition and translation literature, including all
   open-source web demo producing English text and speech. We show that a pause-threshold segmenter
   fails on fast or pause-free signing while the learned detector does not.
 \end{itemize}
+Section~\ref{sec:related} covers related work, Section~\ref{sec:method} describes the method,
+Section~\ref{sec:setup} the experimental setup, Section~\ref{sec:results} presents results,
+Section~\ref{sec:limits} states limitations, and Section~\ref{sec:conclusion} concludes.
 
 \section{Related Work}\label{sec:related}
 
@@ -129,7 +160,7 @@ which region helps.
 \citep{ko2015audio}. We apply it to sign keypoints and, unlike prior work, also use it to build
 fast-signing \emph{test} sets.
 
-\section{Method}
+\section{Method}\label{sec:method}
 \input{fig_architecture}
 Fig.~\ref{fig:arch} gives an overview of the system.
 
@@ -209,7 +240,7 @@ the GRU state is carried across frames, a boundary is emitted at local maxima of
 0.6\,s refractory period), and still frames at both ends of a segment are trimmed so pause holds are not
 translated.
 
-\section{Experimental Setup}
+\section{Experimental Setup}\label{sec:setup}
 
 \paragraph{Data} iSign v1.1 \citep{joshi2024isign}: 127{,}237 clips with poses and a non-empty
 sentence; the test split has 5{,}325 clips. iSign
@@ -243,7 +274,8 @@ rule and the learned detector.
 
 \input{results_table}
 
-\paragraph{Main result, across seeds} Because single training runs on iSign vary a lot,
+\subsection{Main Result Across Seeds}\label{sec:main}
+ Because single training runs on iSign vary a lot,
 we trained the baseline B0 with three seeds and \fast{} and the final F-MBH model with two seeds each,
 and compare every face-model seed with every baseline seed (12 pairs; paired bootstrap, 1{,}000
 resamples; Table~\ref{tab:seeds}). Three results hold in all comparisons.
@@ -261,7 +293,7 @@ BLEU-4 and $+1.7$ to $+2.8$ chrF, all $p<0.001$). The baseline loses $24\pm9\%$ 
 \emph{(ii) Negation.} Every face seed keeps more negations (recall 51--57\%) than every baseline seed
 (42--47\%).
 \emph{(iii) Streaming.} With the same learned segmentation, the face models also lead on continuous
-signing at 2$\times$ (stream BLEU-4 3.35 and 3.58 vs.\ 2.75; see ``Streaming below).
+signing at 2$\times$ (stream BLEU-4 3.35 and 3.58 vs.\ 2.75; Section~\ref{sec:stream}).
 
 Two results do \emph{not} hold, and we report them as such. At normal speed the seeds differ by up to
 0.55 BLEU-4: B0 gives 1.80, 2.35 and 2.05 ($2.07\pm0.27$), F-MBH 2.40 and 2.10 ($2.25\pm0.21$), and only
@@ -271,7 +303,8 @@ robust: the third baseline seed reaches 35\%, the same as the face models (34--3
 exceed the 1.47 BLEU-4 of the original iSign pose baseline \citep{joshi2024isign} but remain far below
 the best shared-task systems, so these are gains over a matched baseline, not a new state of the art.
 
-\paragraph{Ablations (single seed)} The remaining comparisons use one seed per system (seed 42,
+\subsection{Ablations (Single Seed)}
+ The remaining comparisons use one seed per system (seed 42,
 Table~\ref{tab:main}) and should be read with the run-to-run variation above in mind: we treat
 differences below about 0.3 BLEU-4 at normal speed as inconclusive. \fast{} differs from B0 in both the
 face stream and the speed-robust encoder; B1 adds only the multi-rate encoder and speed augmentation,
@@ -309,7 +342,8 @@ F-MBH, final (2) & $2.25\pm0.21$ & $\mathbf{2.11\pm0.09}$ & $\mathbf{6\pm5}$ & $
 \caption{Facial-region ablation (seed 42): BLEU-4 at normal speed and at 2$\times$. Every region beats the no-face model B1 at both speeds ($p<0.01$); mouth and eyebrows help most, and the final model combines mouth, eyebrows and head pose.}
 \label{fig:regions}
 \end{figure}
-\paragraph{Which facial region matters} Each region model F-* adds one facial region to B1 and is
+\subsection{Which Facial Region Matters}
+ Each region model F-* adds one facial region to B1 and is
 trained identically (Table~\ref{tab:main}, Fig.~\ref{fig:regions}). \emph{Every region helps:} all four beat the no-face B1 at
 both speeds ($p<0.01$, 1{,}000 paired bootstrap resamples). The ranking at normal speed is
 mouth (2.43 BLEU-4, 18.21 chrF) $\approx$ eyebrows (2.44, 18.13) $>$ head pose (2.28) $>$ eyes (2.11)
@@ -342,13 +376,15 @@ instead of 2.40 at normal speed, but 2.04 instead of 2.17 at 2$\times$, with the
 (36\% and 57\%). We use F-MBH as the final \fast{} configuration because it is the most robust model
 at 2$\times$ over seeds (Table~\ref{tab:seeds}).
 
-\paragraph{Gate versus concatenation} With the same full-face inputs, encoder and augmentation,
+\subsection{Gate Versus Concatenation}
+ With the same full-face inputs, encoder and augmentation,
 the gated \fast{} scores 2.07 BLEU-4 versus 1.64 for concatenation at normal speed ($+0.42$,
 95\% CI $[0.30, 0.57]$, $p<0.001$). At 2$\times$ the scores are 1.96 versus 1.70
 ($+0.26$, $[0.12, 0.39]$, $p<0.001$). This supports learned gating over plain concatenation in
 the matched experiment; a further seed is needed to assess run-to-run variation.
 
-\paragraph{Fast signing (single seed)} At 2$\times$ speed the baseline keeps 85\% of its BLEU-4 (1.53) while
+\subsection{Fast Signing (Single Seed)}
+ At 2$\times$ speed the baseline keeps 85\% of its BLEU-4 (1.53) while
 \fast{} keeps 95\% (1.96); at 1.5$\times$ neither loses accuracy. The gap at 2$\times$ is larger than at
 normal speed: $+0.43$ BLEU-4 (95\% CI $[0.27, 0.59]$) and $+2.22$ chrF ($[2.03, 2.41]$), both $p<0.001$. The
 ablation shows an interaction between the face and augmentation. Augmentation alone barely changes
@@ -357,7 +393,8 @@ robustness (B1 keeps 87\% at 2$\times$, B0 85\%), and the face stream alone make
 likely reason is that facial cues (mouthing, brow movement) are short events that disappear when frames
 are dropped, unless the model has seen sped-up faces during training.
 
-\paragraph{Non-manual grammar} With one seed per system, question and negation \emph{accuracy} barely moves (94.3$\to$94.8\%
+\subsection{Non-Manual Grammar}
+ With one seed per system, question and negation \emph{accuracy} barely moves (94.3$\to$94.8\%
 and 85.8$\to$86.3\%) because most test sentences are neither, so always predicting a statement already
 scores high. \emph{Recall} is more telling: \fast{} produces a question for 35\% of the 169 question
 references (baseline 27\%) and a negation for 55\% of the 530 negated references (baseline 42\%), and
@@ -397,7 +434,8 @@ F-MBH & He did \textbf{not} want to go to the village. \\
 \end{tabular}
 \end{table}
 
-\paragraph{Gate behaviour} We recorded the gate $g_t$ on all test clips for the nine gated models
+\subsection{Gate Behaviour}
+ We recorded the gate $g_t$ on all test clips for the nine gated models
 (\fast{} and F-MBH with both seeds, and the five other region models). The gate is neither closed nor
 fully open: its mean is 0.29--0.33, and only 27--54 of the 256 channels are open on average.
 \emph{By sentence type}, the mean gate is slightly higher on question sentences than on other sentences
@@ -422,7 +460,8 @@ described as a learned, channel-selective mixer than as an on/off switch for gra
 \caption{Sentence-boundary F1 on continuous iSign streams (five test sentences joined, 200 streams per setting) for the pause-threshold rule and the learned detector. The pause rule fails when signing speeds up or when there are no pauses; the learned detector stays at 85--92\% with pauses and 65--74\% without.}
 \label{fig:boundary}
 \end{figure}
-\paragraph{Streaming} (Fig.~\ref{fig:boundary}) We join five consecutive test sentences of a video into one stream, with
+\subsection{Streaming and Latency}\label{sec:stream}
+Fig.~\ref{fig:boundary} summarises segmentation. We join five consecutive test sentences of a video into one stream, with
 pauses of 0.8, 0.4 or 0~s between sentences, replay it at 1--2$\times$, and translate with the final
 F-MBH model (200 streams per setting). With the pause rule, boundary F1 is 63\% at normal speed with
 0.8~s pauses but falls to 32--37\% when there are no pauses, and to 40--58\% at higher speed. The learned
@@ -431,7 +470,9 @@ stream BLEU-4 rises accordingly (e.g.\ 3.58 vs.\ 2.08 at 2$\times$ with 0.8~s pa
 per sentence is 216--302~ms on a Kaggle T4. The boundary detector does not depend on the translator, so
 the same segments are passed to B0 and \fast{}; with learned segmentation the face models keep the lead
 at speed, as on single sentences (stream BLEU-4 at 2$\times$ with 0.8~s pauses: B0 2.75, \fast{} 3.35,
-F-MBH 3.58; with no pauses: 2.16, 3.09, 3.04). \emph{Speed on a laptop.} On an Apple M3 CPU (4 PyTorch threads, no GPU), with a 40~s
+F-MBH 3.58; with no pauses: 2.16, 3.09, 3.04). 
+
+\emph{Speed on a laptop.} On an Apple M3 CPU (4 PyTorch threads, no GPU), with a 40~s
 webcam recording at 1620$\times$1080, MediaPipe Holistic takes 20.4~ms per frame (95th percentile
 21.8~ms) and the boundary detector 0.6~ms, so keypoints and segmentation run at up to 47 frames per
 second, well above the 10~fps the model uses. Translating a finished sentence with beam search (beam 4)
@@ -439,7 +480,8 @@ takes 180, 215 and 241~ms on average for 3, 5 and 8~s sentences (95th percentile
 The time from the end of a sentence to its text is therefore the detector's 0.3~s look-ahead plus
 about a quarter of a second.
 
-\paragraph{Sanity check on controlled data} Before training on iSign we verified the pipeline on a
+\subsection{Sanity Check on Controlled Data}
+ Before training on iSign we verified the pipeline on a
 synthetic sign language in the same keypoint format, where some meaning is carried \emph{only} by the
 face: raised eyebrows mark a question and a head shake inserts ``not''. Appendix~\ref{app:synthetic}
 shows that the face stream and speed augmentation behave as intended there, and that on continuous
@@ -455,11 +497,24 @@ built by joining clips cut from the same video, which approximates but does not 
 signing. iSign is released for research use only; a deployed product needs separately consented data.
 Our evaluation does not include Deaf users; a user study is planned.
 
+\section{Conclusion}\label{sec:conclusion}
+Continuous ISL translation from pose has so far ignored the face, assumed one signing speed and needed
+pre-cut sentences. \fast{} addresses all three with a gated face/head-pose stream, a speed-robust
+encoder and a learned sentence-boundary detector. Evaluated honestly across training seeds on iSign, the
+gains do not lie in normal-speed BLEU-4, which varies as much between seeds as between systems, but in
+three places that hold in every comparison: fast signing (2.11 vs.\ 1.55 BLEU-4 at 2$\times$, all 12
+seed pairs $p<0.001$), negation (recall 51--57\% vs.\ 42--47\%) and live segmentation (boundary F1
+65--74\% vs.\ 32--37\% without pauses). The mouth and eyebrows are the most useful facial regions, and
+the whole pipeline runs in real time on a laptop CPU. Future work includes the official WSLP test
+split, larger decoders, a second sign language, a hand-annotated non-manual test set, and a study with
+Deaf users.
+
 \section*{Ethics Statement}
 Sign language technology should be built with Deaf communities. Our demo processes video locally and
 sends only keypoints to the model. Errors in translation could mislead in important settings (health,
 law), so the system is a research prototype, not a replacement for interpreters.
 
+\renewcommand{\bibfont}{\footnotesize}
 \bibliographystyle{IEEEtranN}
 \bibliography{references}
 
