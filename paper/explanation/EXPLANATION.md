@@ -4,6 +4,7 @@ _A plain-language companion to `paper/main.tex`. Keep it updated whenever the pa
 Later we convert it to PDF into `paper/explanation/pdf/`._
 
 **How to read this file:** it follows the paper section by section. For each part it says:
+
 - **What the paper says**: in simple words.
 - **Why we did it**: the reason for the decision.
 - **Strength**: what makes it convincing.
@@ -53,7 +54,8 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 ## 2. Abstract
 
 **What it says (short version):**
-1. ISL uses the face for grammar, but all recent ISL translators ignore the face, use one signing speed, and need pre-cut clips.
+
+1. ISL uses the face for grammar, but all recent pose-based ISL translators ignore the face, use one signing speed, and need pre-cut clips.
 2. We add (i) a gated face/head stream, (ii) speed robustness, (iii) a learned sentence-boundary detector for live signing.
 3. Normal-speed BLEU changes a lot from seed to seed, so it does not separate the systems.
 4. What holds across seeds: at **2× speed** our final model gets 2.11 ± 0.09 BLEU-4 vs 1.55 ± 0.02 for the baseline; **all 12 seed-vs-seed comparisons are significant**; face models lose only 6–7 % at 2× instead of 24 %; they keep more negations (51–57 % vs 42–47 %).
@@ -66,6 +68,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 **Strength:** every number in the abstract is backed by multiple seeds and a significance test, except gate vs concat (marked "single seed").
 
 **Weakness / reviewer may ask:**
+
 - "Your absolute BLEU is very low (about 2)." Answer: all pose-based iSign systems are low; the original iSign baseline is 1.47. We compare against a matched baseline, and we say clearly we are **not** state of the art.
 - "Why should I care about 2× speed?" Answer: real signers vary speed; fast or fluent signing is exactly where live systems fail; a deployed system must handle it.
 
@@ -75,7 +78,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 
 **What it says:** A real signer doesn't stop between sentences, doesn't sign at one fixed speed, and uses the face. Example: "You are going home." vs "Are you going home?" can have identical hands; only the eyebrows differ. Then three gaps found in the literature (face missing, speed fixed, no streaming) and our four contributions.
 
-**Why:** a journal paper must show a clear **research gap**. We reviewed all 24 WSLP 2026 papers plus recent ISL work; none uses the face, tests speed, or translates a live stream. Our contributions map one-to-one onto these gaps.
+**Why:** a journal paper must show a clear **research gap**. We reviewed all WSLP 2026 papers plus recent ISL work; no pose-based system uses the face, and none tests speed or segments a live stream. Our contributions map one-to-one onto these gaps.
 
 **Strength:** the gap is concrete and checkable (we name the papers).
 
@@ -92,6 +95,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 **Why:** to show (a) we know the field, (b) nobody has done our combination on ISL translation. Citing FEA-SLT (face for Chinese/German sign language) shows the idea works elsewhere, which makes testing it on ISL a sensible step, not a random guess.
 
 **Reference check (7 Dec 2026):** every recent reference was opened on the ACL Anthology, arXiv, IEEE, Springer, Nature or ACM pages, and the authors, titles, venues and numbers were corrected. What changed:
+
 - **Removed** a 2026 arXiv review on low-resource sign languages: arXiv **withdrew** it for not meeting its quality standards. A withdrawn paper must not be cited.
 - **Corrected:** the motion-aware paper's 8.58 BLEU is from **video** on a **10k subset**, not the full iSign set from pose. The text now says so.
 - **Corrected the title** of the ISL-CA paper (Scientific Reports); its 6.53 s response time is confirmed.
@@ -109,6 +113,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 **What it says:** from MediaPipe we take body, both hands, and **152 of the 468 face points** (lips, eyes, eyebrows, face outline, nose). We build five "streams": body, hands, face, head pose (6 numbers), and "present" flags (was each part detected?). Each stream is normalised (centred and scaled) and we add the frame-to-frame difference (motion).
 
 **Why each choice:**
+
 - **Keypoints instead of raw video:** much smaller, faster, works on a laptop, privacy-friendly (no images stored), and it is what iSign provides.
 - **152 face points, not 468:** the full mesh is mostly cheeks and forehead, which carry little grammar. The chosen regions are the ones linguists say matter.
 - **Normalising:** so a person sitting closer to the camera or to the left gives the same numbers.
@@ -123,6 +128,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 **What it says:** body+hands become one vector m, face+head another vector f. A gate g (numbers between 0 and 1) decides how much of f is added: h = m + g × f. The gate starts mostly closed.
 
 **Why:**
+
 - Most of the time the face carries no grammar; only sometimes (a question, a "not") does it matter. A gate lets the model **open the face channel only when needed**, instead of mixing noisy face points into everything.
 - **Starts closed** so early training is like the baseline, and the face is only used if it really helps.
 - **Head pose gets its own projection:** 6 head numbers next to 304 face numbers would be drowned out. In our synthetic test, negation (head shake) only worked after this change.
@@ -160,6 +166,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 ### 5.6 Streaming segmentation
 
 **What it says:**
+
 - **Pause rule (baseline):** cut a sentence when the hands are still for 0.6 s.
 - **Why it fails:** at 2× speed a 0.8 s pause becomes 0.4 s and is missed; fluent signers don't pause at all.
 - **Learned detector:** a tiny network (0.4M parameters, GRU) predicts frame by frame "did a sentence just end?". It looks 0.3 s ahead. Trained on joined iSign sentences with random speed and random (often zero) pauses.
@@ -197,6 +204,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 **What it says:** we trained the baseline 3 times (3 seeds) and FaST and the final model (F-MBH) 2 times each, and compared every face-model run with every baseline run (12 comparisons).
 
 **Three results hold in all 12 comparisons:**
+
 1. **Fast signing (2×):**
    - baseline 1.55 ± 0.02 BLEU-4;
    - FaST 1.93 ± 0.05;
@@ -207,6 +215,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 3. **Streaming:** on continuous signing at 2×, the face models also lead (3.35 and 3.58 vs 2.75).
 
 **Two results that do NOT hold, and the paper says so:**
+
 - **Normal-speed BLEU:** the seeds differ too much (the baseline ranges from 1.80 to 2.35). Of the 12 comparisons, 5 favour the face model, 4 are ties and 3 favour the baseline, so **no claim** is made.
 - **Question recall:** one baseline seed is as good as the face models.
 
@@ -219,6 +228,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 ### 7.2 Ablations (single seed)
 
 **What it says:** the component-by-component comparisons (B0 vs B1 vs FaST vs FaST w/o aug) use one run each, so differences under about 0.3 BLEU-4 at normal speed are called **inconclusive**. Still clear with one seed:
+
 - adding the face helps at 2× (+0.30, p < 0.001), which agrees with the multi-seed result;
 - speed augmentation is a **trade-off**: slightly worse at normal speed, clearly better at 2×. We keep it because real signing is often fast.
 
@@ -257,6 +267,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 **What we did:** we ran the 9 face models over all test clips and recorded how open the gate was at every frame (0 = face blocked, 1 = face fully let in). This ran on a Kaggle CPU, with no training.
 
 **What we found (simple version):**
+
 1. **The gate is "partly open"**, about 0.30 on average. Out of 256 channels, only about 30–50 are mostly open. So the model uses *some* face information all the time, not all or nothing.
 2. **Questions:** the gate is slightly **more open** in question sentences, in all 9 models. In 8 of the 9 this is statistically significant. This fits the idea that eyebrows/face matter for questions.
 3. **Negations:** on average the gate is slightly **more closed** in "not" sentences. That surprised us. Looking channel by channel, about 20–40 channels open **more** on negations while about 70–140 close. So for negation the model changes **which** face channels it uses, not how much face it uses overall.
@@ -267,6 +278,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 **Strength:** consistent across 9 models and 2 speeds; honest about the surprising negation result.
 
 **Weakness / reviewer may ask:**
+
 - "The effects are tiny (about 0.01 on 0.30)." True; we say so and describe the gate as a "channel-selective mixer", **not** an "on/off grammar switch".
 - "Is the noise-filter idea proven?" No. A check would be to correlate the gate with MediaPipe face-detection confidence or with hand–face overlap. That is possible future work.
 - "Could sentence length or topic explain the negation difference?" Possibly; we did not control for it.
@@ -274,6 +286,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 ### 7.8 Streaming + laptop speed
 
 **What it says:**
+
 - Learned detector clearly beats the pause rule (numbers in section 5.6).
 - With the same segments, the face models keep their lead at 2× (stream BLEU-4: baseline 2.75, FaST 3.35, final 3.58).
 - On an Apple M3 laptop CPU: MediaPipe 20 ms + detector 0.6 ms per frame (up to 47 fps; the model needs only 10 fps); translating a sentence takes 180–240 ms.
@@ -309,6 +322,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 ## 10. Overall strengths and weaknesses (one-page summary)
 
 **Strengths**
+
 1. Clear, checked research gap (face, speed, streaming), all three addressed.
 2. Robust main claims with multiple seeds and significance tests.
 3. Honest reporting: failed claims (question recall, normal-speed BLEU) are stated, not hidden.
@@ -317,6 +331,7 @@ Later we convert it to PDF into `paper/explanation/pdf/`._
 6. An analysis of what the gate does, consistent across 9 models.
 
 **Weaknesses (and plan)**
+
 1. Low absolute BLEU (about 2), like all pose-based iSign work → not claiming state of the art; T5-base and the official WSLP split are planned.
 2. Our own video-disjoint split → add the official WSLP split.
 3. Few seeds for some ablations → more seeds if GPU time allows.
