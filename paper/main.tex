@@ -337,8 +337,38 @@ references (baseline 27\%) and a negation for 55\% of the 530 negated references
 BLEU-4 on the question subset rises from 0.85 to 1.19. This gain comes from the face, not from
 augmentation: B1 has the same question recall as B0 (27\%) and a smaller negation gain (47\%), while
 both face models reach 35\% and 55\%. Over seeds only the negation gain holds (Table~\ref{tab:seeds}):
-one baseline seed matches the face models on question recall. \todo{Add examples where FaST gets the question form right
-and B0 does not.}
+one baseline seed matches the face models on question recall. Counting sentences where all seeds
+agree, both F-MBH seeds keep the negation and all three B0 seeds lose it in 27 of the 530 negated test
+sentences, against 3 sentences the other way round. Table~\ref{tab:examples} shows typical cases. The
+face model often recovers the polarity and the sentence frame while the content words stay wrong
+(last row), which matches the low absolute BLEU-4 of all pose-based iSign systems.
+
+\begin{table}[t]
+\centering
+\caption{Negated iSign test sentences where both F-MBH seeds produce a negation and all three B0 seeds
+do not (normal speed; outputs of seed 42).}
+\label{tab:examples}
+\small
+\begin{tabular}{p{0.13\linewidth}p{0.79\linewidth}}
+\toprule
+Reference & This is \textbf{not} the first time such an incident occured. \\
+B0 & This is a shocking incident. You all know this. \\
+F-MBH & You may think this is \textbf{not} the first time you have seen such a shocking incident. \\
+\midrule
+Reference & If you \textbf{don't} have a juicer, you can put these pieces in a blender \\
+B0 & I'm going to tell you how to make a smoothie for you \\
+F-MBH & If you \textbf{don't} have a blender, then you'll be able to use it for a long time \\
+\midrule
+Reference & This is why the body has \textbf{no} strength now. \\
+B0 & This is why he was a part of the family. \\
+F-MBH & This is why he was \textbf{not} able to survive. \\
+\midrule
+Reference & Do \textbf{not} cook pot. \\
+B0 & He was a king. \\
+F-MBH & He did \textbf{not} want to go to the village. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Gate behaviour.} \todo{Mean gate value per frame; is it higher on question/negation
 sentences?}
