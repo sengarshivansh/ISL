@@ -1,0 +1,4 @@
+name: FaST_seed3
+seed: 13
+model: {face_region: all, fusion: gate, multirate: true}
+aug: {speed_prob: 0.5}

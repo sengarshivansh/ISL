@@ -12,11 +12,18 @@ _A plain-language companion to the **phase 2** paper `paper/phase2/paper_phase2_
 
 | # | Work | Weakness it fixes | Status |
 |---|---|---|---|
-| 1 | Official WSLP split + T5-base + direct comparison with ISLiM and Dhamecha et al. | Low scores on our own split, so we can't compare with the state of the art | planned |
-| 2 | Natural-speed test: group real test clips by signing rate | "2× speed is artificial" | planned |
-| 3 | 3rd seed for the face models | Only 2 seeds | planned |
+| 1 | Comparable numbers: train on **ISLiM's per-clip split** (its sample IDs are released) and try T5-base | Low scores on our own split, so we can't compare with the state of the art | planned (revised 7 Dec, see note) |
+| 2 | Natural-speed test: group real test clips by signing rate | "2× speed is artificial" | clip statistics in run 10 |
+| 3 | 3rd seed for the face models | Only 2 seeds | **run 10** (Kaggle, user's account) |
 | 4 | Second dataset (How2Sign, ASL) | One dataset only | planned |
 | 5 | Human check of question/negation by an ISL interpreter | Automatic grammar labels | planned |
+
+**Note on the official WSLP split (checked online, 7 Dec 2026):** the official WSLP 2026 validation and test sets have **hidden reference translations**, and all five official systems scored BLEU ≈ 0 on them. So no one can report normal BLEU on the "official split", and the papers we compare with used their own splits:
+- **ISLiM (5.85 BLEU):** a random **per-clip** split, so sentences from the same video can sit in both training and test.
+- **Dhamecha et al.:** a 10 % iSign holdout.
+- **Ours:** a stricter **per-video** split, which partly explains our lower BLEU.
+
+Our new plan for step 1 is to train our baseline and final model on **ISLiM's released split** too. That shows how much of the gap comes from the split, and it gives a direct comparison.
 
 Each change made in phase 2 is explained in the matching section below **and** logged in the Change log.
 
@@ -408,6 +415,7 @@ The charts come straight from the result files, via `python -m islt.figures runs
 _Add one line every time the phase 2 paper changes: date, what changed, why._
 
 - **7 Dec 2026:** phase 2 started as an exact copy of phase 1. No content changes yet.
+- **7 Dec 2026:** plan revised. The official WSLP test answers are hidden, so step 1 now compares on ISLiM's per-clip split instead. Run 10 prepared on the user's own Kaggle account (Gauri's GPU quota is used up): third seeds of FaST and F-MBH, plus test-clip statistics for the natural-speed analysis.
 
 ## Phase 1 history (for reference)
 
