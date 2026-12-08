@@ -12,7 +12,7 @@ _A plain-language companion to the **phase 2** paper `paper/phase2/paper_phase2_
 
 | # | Work | Weakness it fixes | Status |
 |---|---|---|---|
-| 1 | Comparable numbers: train on **ISLiM's per-clip split** (its sample IDs are released) and try T5-base | Low scores on our own split, so we can't compare with the state of the art | planned (revised 7 Dec, see note) |
+| 1 | Comparable numbers: train on **ISLiM's per-clip split** (its sample IDs are released) and try T5-base | Low scores on our own split, so we can't compare with the state of the art | analysis done 8 Dec (see note); **run 11** trains B0 + F-MBH on their split; T5-base dropped for time |
 | 2 | Natural-speed test: group real test clips by signing rate | "2× speed is artificial" | ✅ **done 8 Dec**; honest negative result (see 7.5b) |
 | 3 | 3rd seed for the face models | Only 2 seeds | ✅ **done 8 Dec** (run 10); all main claims still hold |
 | 4 | Second dataset (How2Sign, ASL) | One dataset only | planned |
@@ -24,6 +24,13 @@ _A plain-language companion to the **phase 2** paper `paper/phase2/paper_phase2_
 - **Ours:** a stricter **per-video** split, which partly explains our lower BLEU.
 
 Our new plan for step 1 is to train our baseline and final model on **ISLiM's released split** too. That shows how much of the gap comes from the split, and it gives a direct comparison.
+
+**What we found in ISLiM's released split (8 Dec 2026, no GPU needed):**
+- **Their test set overlaps with their training set:** 98.2 % of their test clips come from a video that also has clips in their training set. In our split this is 0 %, because whole videos go to either training or test.
+- **Their reference sentences are simplified before scoring:** lower case, no punctuation, numbers split into digits, rare words replaced by "unknown", and capitalised words in the middle of a sentence replaced by "person" (5 % of all test words become "person"). Simplified text is easier to match, so BLEU goes up.
+- **How much the simplification alone is worth:** we scored our *existing* outputs both ways, without retraining. Our final model goes from 2.40 to 3.36 BLEU-4 and the baseline from 1.80 to 2.56, about +0.8 BLEU just from the scoring.
+- **Code:** `python -m islt.islim_split stats|rescore --csv datasets/islim/isign_all_pose_stitch.csv` (our own re-implementation of their cleaning; it reproduces 99.8 % of their references).
+- **Run 11** trains our baseline and final model on exactly their split and text. That gives a fair, like-for-like number next to their 5.85.
 
 Each change made in phase 2 is explained in the matching section below **and** logged in the Change log.
 
@@ -441,6 +448,7 @@ _Add one line every time the phase 2 paper changes: date, what changed, why._
 - **7 Dec 2026:** plan revised. The official WSLP test answers are hidden, so step 1 now compares on ISLiM's per-clip split instead. Run 10 prepared on the user's own Kaggle account (Gauri's GPU quota is used up): third seeds of FaST and F-MBH, plus test-clip statistics for the natural-speed analysis.
 
 - **8 Dec 2026:** run 10 finished. Third seeds (seed 13) of FaST and F-MBH added: abstract, Main Result, seed table, Fig. 2, negation count (27 → 17, stricter: all three seeds) and two example rows replaced. All 18 seed pairs at 2× significant (p < 0.001). New section "Naturally Fast Signing" (honest negative result: no larger face gain on naturally fast clips), plus Limitations and Conclusion wording. New code: `islt/natural_speed.py`.
+- **8 Dec 2026:** ISLiM split analysed (98.2 % of their test clips share a video with their training clips; their text simplification alone adds about 0.8 BLEU to our scores). Run 11 prepared: B0 and F-MBH trained on their split. T5-base dropped because of the deadline. No paper text changed yet; the paper section comes after run 11.
 
 ## Phase 1 history (for reference)
 
