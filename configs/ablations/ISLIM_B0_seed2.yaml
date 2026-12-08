@@ -1,0 +1,6 @@
+# Second seed of ISLIM_B0 (ISLiM's per-clip split and normalised text).
+name: ISLIM_B0_seed2
+seed: 7
+model: {face_region: none, multirate: false}
+aug: {speed_prob: 0.0}
+data: {islim_csv: /tmp/islim/isign_all_pose_stitch.csv, islim_text: text}
