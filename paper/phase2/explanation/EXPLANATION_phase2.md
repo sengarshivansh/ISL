@@ -12,7 +12,7 @@ _A plain-language companion to the **phase 2** paper `paper/phase2/paper_phase2_
 
 | # | Work | Weakness it fixes | Status |
 |---|---|---|---|
-| 1 | Comparable numbers: train on **ISLiM's per-clip split** (its sample IDs are released) and try T5-base | Low scores on our own split, so we can't compare with the state of the art | analysis done 8 Dec (see note); **run 11** trains B0 + F-MBH on their split; T5-base dropped for time |
+| 1 | Comparable numbers: train on **ISLiM's per-clip split** (its sample IDs are released) | Low scores on our own split, so we can't compare with the state of the art | ✅ **done 8 Dec** (run 11): 4.88 vs ISLiM 5.85; face +0.84 (p < 0.001). T5-base dropped for time |
 | 2 | Natural-speed test: group real test clips by signing rate | "2× speed is artificial" | ✅ **done 8 Dec**; honest negative result (see 7.5b) |
 | 3 | 3rd seed for the face models | Only 2 seeds | ✅ **done 8 Dec** (run 10); all main claims still hold |
 | 4 | Second dataset (How2Sign, ASL) | One dataset only | planned |
@@ -340,7 +340,22 @@ Each change made in phase 2 is explained in the matching section below **and** l
 
 The intro sentence about "5.85" now also says it was measured on a per-clip split with simplified text.
 
-**Still to come (run 11):** our baseline and final model trained on *exactly* their split and text. That gives the fair, like-for-like number next to 5.85.
+**Run 11 result (8 Dec), new Table "ISLiM split":** we trained our baseline and final model on *exactly* their split and text.
+
+| | Normal speed | 2× speed | Drop at 2× |
+|---|---|---|---|
+| ISLiM (their paper) | 5.85 | – | – |
+| Our baseline (body + hands) | 4.04 | 2.86 | 29 % |
+| **Our final model (with face)** | **4.88** | **4.14** | **15 %** |
+
+What this tells us:
+1. **Most of the gap to ISLiM comes from how they test.** On our split we get 2.40; on theirs 4.88. About 1 point remains, possibly from their bigger encoder and their 10× longer training (200 vs 20 epochs).
+2. **The face helps a lot on this split:** +0.84 BLEU at normal speed and +1.29 at 2×, both p < 0.001. On our own split, the normal-speed gain was within run-to-run luck; here it is clear. A likely reason: in their split the test signers were also seen in training, so the model can use person-specific facial cues. That's why we say their split measures *in-domain* performance and ours measures *new recordings*.
+3. **Fast signing again:** the baseline loses 29 % at 2×, our model only 15 %.
+4. **Negation:** 57 % vs 55 % at normal speed, 59 % vs 52 % at 2×. Question recall can't be measured, because their simplified text has no "?".
+5. **A side note:** both models write the word "person" about twice as often as the references do. It's a cheap way to score points on simplified text; we mention it so readers know.
+
+**Weakness:** only one run (seed) per model on this split. The gap (0.84) is much bigger than our usual run-to-run variation (about 0.3), which makes it convincing, but a reviewer may still ask for more seeds.
 
 **Why we did it:** without this, a reviewer sees "2.3 vs 5.85" and concludes our model is worse. With it, the reader sees that the two numbers measure different things.
 
@@ -446,9 +461,9 @@ The charts come straight from the result files, via `python -m islt.figures runs
 
 **Weaknesses (and plan)**
 
-1. Low absolute BLEU (about 2), like all pose-based iSign work → not claiming state of the art; T5-base and the official WSLP split are planned.
+1. Low absolute BLEU (about 2 on our strict split; 4.88 on ISLiM's split vs their 5.85) → not claiming state of the art; the ISLiM comparison shows most of the gap comes from the split and text cleaning.
 2. Our own video-disjoint split → add the official WSLP split.
-3. Few seeds for some ablations → main models now have 3 seeds each (done 8 Dec); single-region ablations still have 1.
+3. Few seeds for some ablations → main models now have 3 seeds each (done 8 Dec); single-region ablations and the ISLiM-split runs still have 1.
 7. **New (8 Dec):** the speed claim holds for frame-dropping, but not (yet) for natural fast signing → wording narrowed; a test set of real fast signing is future work.
 4. Automatic grammar tags, no user study → annotated subset and a Deaf user study as future work.
 5. Done: the "Main result" section now leads with the seed-robust results; the single-seed ablations are labelled as such.
@@ -466,6 +481,7 @@ _Add one line every time the phase 2 paper changes: date, what changed, why._
 - **8 Dec 2026:** run 10 finished. Third seeds (seed 13) of FaST and F-MBH added: abstract, Main Result, seed table, Fig. 2, negation count (27 → 17, stricter: all three seeds) and two example rows replaced. All 18 seed pairs at 2× significant (p < 0.001). New section "Naturally Fast Signing" (honest negative result: no larger face gain on naturally fast clips), plus Limitations and Conclusion wording. New code: `islt/natural_speed.py`.
 - **8 Dec 2026:** ISLiM split analysed (98.2 % of their test clips share a video with their training clips; their text simplification alone adds about 0.8 BLEU to our scores). Run 11 prepared: B0 and F-MBH trained on their split. T5-base dropped because of the deadline. No paper text changed yet; the paper section comes after run 11.
 - **8 Dec 2026 (later):** paper section "Comparison With ISLiM's Split" added (98.2 % video overlap; +0.8 BLEU from their text simplification alone); intro sentence about 5.85 qualified. Run 11 numbers will be added when it finishes.
+- **8 Dec 2026 (evening):** run 11 results added: new Table "ISLiM split" (B0 4.04, F-MBH 4.88, ISLiM 5.85), face gain +0.84 / +1.29 at 2× (p < 0.001); abstract and conclusion updated.
 
 ## Phase 1 history (for reference)
 
