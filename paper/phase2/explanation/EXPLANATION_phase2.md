@@ -332,6 +332,22 @@ Each change made in phase 2 is explained in the matching section below **and** l
 
 **Code:** `python -m islt.natural_speed runs/runs_v2` → `runs/runs_v2/natural_speed.json`.
 
+### 7.5c Comparison with ISLiM's split (new in phase 2, 8 Dec)
+
+**What it says:** ISLiM (5.85 BLEU-4) is the best pose-based iSign system, so a reviewer will ask why we score about 2.3. The section explains two reasons, both measured:
+1. **Their test clips mostly come from videos also used in training** (98.2 %). Ours never do.
+2. **Their reference sentences are simplified before scoring** (lower case, no punctuation, "unknown", "person"). Scoring our existing outputs their way already adds about 0.8 BLEU (final model 2.40 → 3.36).
+
+The intro sentence about "5.85" now also says it was measured on a per-clip split with simplified text.
+
+**Still to come (run 11):** our baseline and final model trained on *exactly* their split and text. That gives the fair, like-for-like number next to 5.85.
+
+**Why we did it:** without this, a reviewer sees "2.3 vs 5.85" and concludes our model is worse. With it, the reader sees that the two numbers measure different things.
+
+**Strength:** every claim is measured from ISLiM's own released files; we don't guess.
+
+**Weakness / reviewer may ask:** "Maybe ISLiM is simply better?" Answer: run 11 tests that directly. If ISLiM is still higher on its own split, we will say so honestly.
+
 ### 7.6 Non-manual grammar + Table "Examples"
 
 **What it says:** accuracy hardly changes (most sentences are statements), so we look at recall. Across all seeds: in 17 negated sentences all three final-model runs keep "not" and all three baselines lose it; only 3 cases go the other way. The table shows 4 examples, including one where "not" is right but the rest of the sentence is wrong.
@@ -449,6 +465,7 @@ _Add one line every time the phase 2 paper changes: date, what changed, why._
 
 - **8 Dec 2026:** run 10 finished. Third seeds (seed 13) of FaST and F-MBH added: abstract, Main Result, seed table, Fig. 2, negation count (27 → 17, stricter: all three seeds) and two example rows replaced. All 18 seed pairs at 2× significant (p < 0.001). New section "Naturally Fast Signing" (honest negative result: no larger face gain on naturally fast clips), plus Limitations and Conclusion wording. New code: `islt/natural_speed.py`.
 - **8 Dec 2026:** ISLiM split analysed (98.2 % of their test clips share a video with their training clips; their text simplification alone adds about 0.8 BLEU to our scores). Run 11 prepared: B0 and F-MBH trained on their split. T5-base dropped because of the deadline. No paper text changed yet; the paper section comes after run 11.
+- **8 Dec 2026 (later):** paper section "Comparison With ISLiM's Split" added (98.2 % video overlap; +0.8 BLEU from their text simplification alone); intro sentence about 5.85 qualified. Run 11 numbers will be added when it finishes.
 
 ## Phase 1 history (for reference)
 

@@ -96,8 +96,8 @@ are identical.
 
 The release of iSign \citep{joshi2024isign}, with more than 118k ISL video--English sentence pairs, and
 the WSLP shared tasks \citep{wslp2026findings} made continuous ISL-to-English translation a benchmarked
-task. Quality is still low: the best pose-based result on the iSign test set is 5.85 BLEU-4
-\citep{ahmed2026islim}, the best video-based result is 8.58 on a 10k-sentence subset
+task. Quality is still low: the best pose-based result on iSign is 5.85 BLEU-4
+\citep{ahmed2026islim}, on a per-clip split with normalised references (Section~\ref{sec:islim}), the best video-based result is 8.58 on a 10k-sentence subset
 \citep{roychowdhury2025motion}, and the 2026 shared-task overview notes that official BLEU can sit at
 zero.
 
@@ -412,6 +412,20 @@ $[-0.16, 0.34]$), and the full-face \fast{} shows no reliable gain over B0 in an
 the face gain of F-MBH is roughly uniform across natural signing rates, and the large 2$\times$
 advantage reflects robustness to frame dropping. Whether it carries over to genuinely fast signers
 needs test data recorded at different speeds, which iSign does not provide.
+
+\subsection{Comparison With ISLiM's Split}\label{sec:islim}
+ ISLiM \citep{ahmed2026islim}, the strongest pose-based iSign system, reports 5.85 BLEU-4 and releases
+its split. Two of its choices make that number not comparable with ours. First, the split is a random
+90/5/5 split of \emph{clips}: 98.2\% of its 6{,}304 test clips come from a video that also has clips
+in its training set, so the test signer, recording and topic are usually seen in training; in our
+video-level split this share is zero. Second, its references are normalised before training and
+scoring: lower case, no punctuation, numbers split into digits, words with corpus frequency below
+three replaced by \emph{unknown} and capitalised words inside a sentence replaced by \emph{person}
+(4.9\% of all test tokens). We re-implemented this normalisation (it reproduces 99.8\% of the
+released references) and applied it to the outputs of our existing models on our own test set,
+without retraining: F-MBH rises from 2.40 to 3.36 BLEU-4 and B0 from 1.80 to 2.56, so the scoring
+alone is worth about 0.8 BLEU-4.
+% RUN11: add "Trained and tested on ISLiM's split and text, B0 reaches X and F-MBH Y BLEU-4 (ISLiM: 5.85)" + bootstrap.
 
 \subsection{Non-Manual Grammar}
  With one seed per system, question and negation \emph{accuracy} barely moves (94.3$\to$94.8\%
