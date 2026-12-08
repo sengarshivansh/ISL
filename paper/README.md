@@ -24,3 +24,10 @@
   ```
   pandoc EXPLANATION_phase2.md -o pdf/paper_explanation_phase2.pdf --pdf-engine=tectonic -V geometry:margin=2.2cm -V mainfont="Arial" -V monofont="Menlo" -V fontsize=11pt -V colorlinks=true --toc --metadata title="FaST-ISL phase 2 (journal): plain-language explanation"
   ```
+
+
+## Phase 2: IEEE Access version (main from 8 Dec 2026)
+- Main file: `paper/phase2/paper_phase2_access.tex` → `paper_phase2_access.pdf`. Build: `paper/phase2/build_access.sh` (pdfLaTeX from TinyTeX in `~/Library/TinyTeX`).
+- The IEEE Access class and fonts live in `paper/phase2/ieeeaccess/` (local only, not on GitHub: they are IEEE's files). Get them from the IEEE Access LaTeX template zip (ieeeaccess.ieee.org → Submission Guidelines).
+- The TikZ pipeline figure clashes with the IEEE Access class, so it is pre-rendered: `tectonic -X compile fig_architecture_standalone.tex && mv fig_architecture_standalone.pdf figs/fig_architecture.pdf`.
+- `paper_phase2_journal.tex` (IEEEtran layout) is superseded; edit the Access file from now on.

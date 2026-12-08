@@ -1,0 +1,12 @@
+% Architecture figure for the IEEE Access version (pre-rendered TikZ, see fig_architecture_standalone.tex).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_architecture.pdf}
+\caption{\fast{} pipeline. MediaPipe keypoints are split into a manual stream (body, hands) and a
+non-manual stream (selected face regions and head pose). A learned per-channel gate decides how much
+non-manual information enters; a multi-rate temporal convolution and a Transformer encode the
+sequence, and T5-small writes the English sentence, which is then spoken. For live use, a small
+causal boundary detector finds sentence ends in the unsegmented stream, so each sentence is
+translated as soon as it ends.}
+\label{fig:arch}
+\end{figure*}

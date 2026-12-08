@@ -45,6 +45,19 @@ Each change made in phase 2 is explained in the matching section below **and** l
 
 ---
 
+## Phase 2 paper format: IEEE Access (from 8 Dec 2026)
+
+The phase 2 paper now uses the **official IEEE Access LaTeX template** (`paper_phase2_access.pdf`). What changed compared with the earlier layout:
+- **Header and author block:** IEEE Access style. Authors are in capitals with numbered affiliations, a corresponding author (Dr. Smriti Srivastava), and the date/DOI lines (IEEE fills these in after acceptance).
+- **Abstract:** one paragraph of 150–250 words without abbreviations or references (IEEE Access rule). So "ISL" is written out, and "fps"/"CPU" became "frames per second"/"laptop processor".
+- **Keywords:** in alphabetical order (IEEE Access rule).
+- **Author biographies at the end:** IEEE Access requires them. They currently contain red **TODO** markers; each author must give their details (degree, interests). Photos are optional.
+- **Funding footnote:** a red TODO. The team must confirm whether there was any funding.
+- **Pipeline figure:** the same diagram, but pre-rendered as a PDF, because the drawing package (TikZ) clashes with the IEEE Access class.
+- **How it is built:** with pdfLaTeX (installed via TinyTeX), because the IEEE Access class does not work with our earlier tool (tectonic).
+
+The text, tables, numbers and figures are the same as in the previous version.
+
 ## 0. Glossary (read this first)
 
 | Term | Meaning in simple words |
@@ -513,6 +526,7 @@ _Add one line every time the phase 2 paper changes: date, what changed, why._
 - **8 Dec 2026 (evening):** run 11 results added: new Table "ISLiM split" (B0 4.04, F-MBH 4.88, ISLiM 5.85), face gain +0.84 / +1.29 at 2× (p < 0.001); abstract and conclusion updated.
 - **8 Dec 2026 (night):** BERTScore (meaning-based score) added to Metrics, Main Result (iv) and the ISLiM section. The final model wins at 2× in all 9 seed pairs; on ISLiM's split +2.8 (p < 0.001). COMET deliberately not used (needs a text source). New code: `islt/semantic.py`.
 - **8 Dec 2026 (night, 2):** journal-length content: abstract shortened to 243 words (IEEE Access limit ~250); comparison table of related systems (Table 1); 5th contribution (evaluation study); new Discussion section; data paragraph corrected (126,846 clips have a sentence, not 127,237) and split sizes added. Next: move everything into the IEEE Access template once downloaded.
+- **8 Dec 2026 (night, 3):** paper moved into the official IEEE Access template (`paper_phase2_access.tex`, 10 pages). TODOs for the team: funding footnote and author biographies.
 
 ## Phase 1 history (for reference)
 

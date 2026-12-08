@@ -1,0 +1,49 @@
+% Standalone build of the architecture diagram (for the IEEE Access version, whose class clashes with TikZ).
+% Build: tectonic -X compile fig_architecture_standalone.tex && mv fig_architecture_standalone.pdf figs/fig_architecture.pdf
+\documentclass[border=2pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta}
+\newcommand{\fast}{FaST-ISL}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize, >=Stealth, node distance=4mm and 5mm,
+  box/.style={draw=black!55, rounded corners=2pt, align=center, minimum height=8.5mm, inner sep=3pt, fill=white},
+  man/.style={box, fill=blue!7},
+  face/.style={box, fill=orange!12},
+  enc/.style={box, fill=black!5},
+  outbox/.style={box, fill=green!10},
+  arr/.style={->, draw=black!65, line width=0.6pt}]
+  % input
+  \node[box] (cam) {Camera /\\video};
+  \node[box, right=of cam] (mp) {MediaPipe\\Holistic\\(10 fps)};
+  % streams
+  \node[man, above right=1mm and 6mm of mp] (man) {Body + hands\\+ presence};
+  \node[face, below right=1mm and 6mm of mp] (fac) {Face regions\\(mouth, brows,\\outline+nose)\\+ head pose};
+  \node[man, right=of man] (pm) {Proj.\\$m_t$};
+  \node[face, right=of fac] (pf) {Proj.\\$f_t$};
+  % gate
+  \node[box, fill=orange!25, right=12mm of $(pm)!0.5!(pf)$] (gate) {Gate\\$g_t=\sigma(W_g[m_t;f_t])$\\$h_t=m_t+g_t\odot f_t$};
+  \node[enc, right=of gate] (mr) {Multi-rate\\temporal conv\\(dil.\ 1, 2, 4)};
+  \node[enc, right=of mr] (tf) {Transformer\\encoder\\($\times$4)};
+  \node[outbox, right=of tf] (t5) {T5-small\\decoder};
+  \node[outbox, right=of t5] (txt) {English\\text $\to$\\speech};
+  % boundary detector
+  \node[box, fill=black!5, anchor=north] (bd) at ($(mr.south |- fac.south)+(0,-7mm)$) {Learned boundary detector\\(causal conv + GRU, 0.3\,s look-ahead)};
+  \draw[arr] (cam) -- (mp);
+  \draw[arr] (mp.east) -- ++(2mm,0) |- (man.west);
+  \draw[arr] (mp.east) -- ++(2mm,0) |- (fac.west);
+  \draw[arr] (man) -- (pm);
+  \draw[arr] (fac) -- (pf);
+  \draw[arr] (pm.east) -- ++(3mm,0) |- (gate.west);
+  \draw[arr] (pf.east) -- ++(3mm,0) |- (gate.west);
+  \draw[arr] (gate) -- (mr);
+  \draw[arr] (mr) -- (tf);
+  \draw[arr] (tf) -- (t5);
+  \draw[arr] (t5) -- (txt);
+  \draw[arr] (mp.south) |- (bd.west);
+  \draw[arr, dashed] (tf.south |- bd.north) -- (tf.south);
+  \node[font=\scriptsize, align=left, anchor=west] at ($(tf.south)+(1.5mm,-9mm)$) {sentence ends: cut the\\stream, translate each\\segment as it ends};
+  \node[font=\scriptsize, text=black!60, above=0.5mm of pm.north, anchor=south] {manual};
+  \node[font=\scriptsize, text=black!60, below=0.5mm of pf.south, anchor=north] {non-manual};
+\end{tikzpicture}
+\end{document}
