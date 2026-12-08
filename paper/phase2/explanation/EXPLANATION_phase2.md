@@ -130,6 +130,14 @@ Each change made in phase 2 is explained in the matching section below **and** l
 
 ---
 
+**Phase 2 rewrite of the abstract (8 Dec):** IEEE Access allows at most about 250 words, and the old abstract had about 420. The new one (243 words) keeps only the headline numbers:
+- the three seed-robust gains: 2× speed (18 of 18 pairs), negation, and meaning (BERTScore);
+- the ISLiM-split result (4.88 vs 4.04), and that most of the gap to 5.85 comes from their split and text cleaning;
+- the honest limit (no larger gain on naturally fast clips);
+- streaming (boundary F1) and speed on a laptop.
+
+Single-seed details (region ablation, gate vs concat) moved out of the abstract; they remain in Results.
+
 ## 3. Introduction
 
 **What it says:** A real signer doesn't stop between sentences, doesn't sign at one fixed speed, and uses the face. Example: "You are going home." vs "Are you going home?" can have identical hands; only the eyebrows differ. Then three gaps found in the literature (face missing, speed fixed, no streaming) and our four contributions.
@@ -161,6 +169,10 @@ Each change made in phase 2 is explained in the matching section below **and** l
 **Weakness:** reviewers may name a paper we missed. Do one more quick literature search right before submission.
 
 ---
+
+**Added in phase 2 (8 Dec): comparison table (Table 1) and a 5th contribution.**
+- **Table 1** lists the closest ISL systems with columns *Face / Speed test / Live stream / Output / BLEU (split)*. A reviewer sees at a glance that only our system covers all three gaps. The BLEU column states each paper's own split, because those numbers can't be compared directly. Dhamecha et al. get "--" because their BLEU scale is unclear; we didn't want to guess.
+- **New contribution in the Introduction:** our evaluation study (seeds, BERTScore, natural signing rate, ISLiM-split comparison). This is now a real contribution of the paper, not just a check.
 
 ## 5. Method
 
@@ -237,7 +249,7 @@ Each change made in phase 2 is explained in the matching section below **and** l
 
 ## 6. Experimental setup
 
-**Data:** iSign v1.1, 127,237 clips. We split **by source video** (90/5/5 %), so no test sentence comes from a video seen in training.
+**Data:** iSign v1.1, 127,237 clips, of which 126,846 have an English sentence (the earlier text said all 127,237 did; corrected on 8 Dec, the results don't change because the code always skipped empty sentences). We split **by source video** (90/5/5 %), so no test sentence comes from a video seen in training: 115,577 / 5,944 / 5,325 clips from 5,501 / 282 / 275 videos.
 *Why:* if the same video's sentences are in both train and test, the model can memorise the signer and topic, and results look better than they are. Video-disjoint splitting is stricter and more honest.
 *Weakness:* it is our own split, not the official WSLP split, so numbers are not directly comparable with WSLP leaderboards. Running on the official split is planned journal work.
 
@@ -439,6 +451,16 @@ The charts come straight from the result files, via `python -m islt.figures runs
 
 ---
 
+## 7.11 Discussion (new section, added 8 Dec)
+
+Journals expect a Discussion that interprets the results instead of only listing them. Ours has four parts:
+1. **What the face adds:** on unseen videos it helps with dropped frames, negation and meaning at 2×. On ISLiM's split (same signers in train and test) it helps a lot even at normal speed. Our reading: face cues are partly grammar (which transfers to new videos) and partly signer-specific (which helps when the signer is known).
+2. **How iSign results should be reported:** three choices change scores as much as model design does: per-clip vs per-video split, text cleaning, and single vs several runs. We recommend papers state these, which makes our paper useful to the whole field, not just to us.
+3. **Practical use:** real-time on a laptop and no pauses needed, but quality (BLEU 2–5) is still too low for high-stakes use.
+4. **Threats to validity:** one dataset, artificial 2× test, automatic grammar labels, BERTScore depends on an English model, fewer seeds for some experiments.
+
+**Why:** point 2 turns our ISLiM analysis into a contribution reviewers value. Point 4 shows we know our weak spots.
+
 ## 8. Limitations
 
 **What it says:** noisy face keypoints under occlusion; automatic grammar tags; joined-clip streams; the 2× test only drops frames, and on naturally fast clips the face gain is not larger (added in phase 2); iSign is research-only; no Deaf user study yet.
@@ -490,6 +512,7 @@ _Add one line every time the phase 2 paper changes: date, what changed, why._
 - **8 Dec 2026 (later):** paper section "Comparison With ISLiM's Split" added (98.2 % video overlap; +0.8 BLEU from their text simplification alone); intro sentence about 5.85 qualified. Run 11 numbers will be added when it finishes.
 - **8 Dec 2026 (evening):** run 11 results added: new Table "ISLiM split" (B0 4.04, F-MBH 4.88, ISLiM 5.85), face gain +0.84 / +1.29 at 2× (p < 0.001); abstract and conclusion updated.
 - **8 Dec 2026 (night):** BERTScore (meaning-based score) added to Metrics, Main Result (iv) and the ISLiM section. The final model wins at 2× in all 9 seed pairs; on ISLiM's split +2.8 (p < 0.001). COMET deliberately not used (needs a text source). New code: `islt/semantic.py`.
+- **8 Dec 2026 (night, 2):** journal-length content: abstract shortened to 243 words (IEEE Access limit ~250); comparison table of related systems (Table 1); 5th contribution (evaluation study); new Discussion section; data paragraph corrected (126,846 clips have a sentence, not 127,237) and split sizes added. Next: move everything into the IEEE Access template once downloaded.
 
 ## Phase 1 history (for reference)
 

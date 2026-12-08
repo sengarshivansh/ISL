@@ -56,30 +56,22 @@ surjojotisom.ec23@rvce.edu.in}
 
 \maketitle
 
-\noindent{\bfseries\boldmath\textit{Abstract}: Indian Sign Language (ISL) marks questions, negation and emphasis with the face and head, yet every
-recent pose-based continuous ISL-to-English translation system we survey (including all ISL translation
-systems at WSLP 2026) uses body and hand keypoints only. These systems are also trained and tested at one natural signing
-speed, and they translate pre-cut clips rather than live, unsegmented signing. We present \fast{}, a
-pose-to-text translator that adds (i)~a gated face and head-pose stream, (ii)~speed robustness via a
-multi-rate temporal encoder and 0.5--2$\times$ temporal resampling, and (iii)~a learned, causal
-sentence-boundary detector that turns continuous signing into sentence-level English text and speech in
-real time, even when the signer is fast or does not pause. A pause-threshold baseline, by contrast,
-merges sentences as soon as signing speeds up. On
-the iSign benchmark, over three training seeds of every main system, normal-speed
-BLEU-4 varies strongly between seeds (baseline $2.07\pm0.27$), so it alone does not separate the
-systems. The gains that hold across seeds are elsewhere: at twice the signing speed the final model
-(gated mouth+eyebrows+head pose) reaches $2.14\pm0.09$ BLEU-4 and the full-face model $1.95\pm0.05$,
-against $1.55\pm0.02$ for the baseline; every one of the 18 face-seed vs.\ baseline-seed pairs is
-significant ($p<0.001$). The face models lose 6--7\% of their BLEU-4 at 2$\times$ instead of 24\%, and
-they recover more negations (recall 51--57\% vs.\ 42--47\%). On clips that are signed fast naturally,
-however, the face gain is no larger than on slow clips, so the speed result is robustness to
-temporal resampling, not yet proof of robustness to natural fast signing. On ISLiM's released per-clip split, where most of the gap to its 5.85 BLEU-4
-comes from the split and text normalisation, F-MBH beats the matched baseline by 0.84 BLEU-4 (4.88
-vs.\ 4.04) and by 1.29 at 2$\times$ ($p<0.001$). A region ablation finds the mouth and
-eyebrows most useful. Gated fusion beats concatenation (2.07 vs.\ 1.64, single seed). On
-continuous signing, the learned boundary detector raises sentence-boundary F1 from 32--37\% to
-65--74\% when the signer does not pause, and from 58\% to 92\% at 2$\times$ speed. On a laptop CPU the full
-pipeline processes camera frames at up to 47 fps and translates a finished sentence in 180--240~ms. Code, configs and the demo are released.}
+\noindent{\bfseries\boldmath\textit{Abstract}: Indian Sign Language (ISL) marks questions and negation with the face and head, yet recent
+pose-based ISL-to-English translators use body and hand keypoints only, are evaluated at one signing
+speed, and translate pre-cut clips. We present \fast{}, a pose-to-text translator with (i)~a gated face
+and head-pose stream, (ii)~a multi-rate temporal encoder trained with 0.5--2$\times$ temporal
+resampling, and (iii)~a learned causal sentence-boundary detector that turns continuous signing into
+English text and speech in real time. On iSign with a video-disjoint split and three training seeds per
+system, normal-speed BLEU-4 varies as much between seeds as between systems, but three gains hold in
+every seed pair: at 2$\times$ replay speed the final model (mouth, eyebrows and head pose) reaches
+$2.14\pm0.09$ BLEU-4 against $1.55\pm0.02$ for a body-and-hands baseline (18 of 18 pairs, $p<0.001$),
+it recovers more negations (recall 51--57\% vs.\ 42--47\%), and it scores higher on the meaning-based
+BERTScore at 2$\times$. On the per-clip split released with ISLiM, the same model reaches 4.88 BLEU-4
+against 4.04 for the baseline ($p<0.001$), and we show that most of the distance to ISLiM's 5.85 comes
+from that split's train--test video overlap and text normalisation. The face gain is not larger on
+naturally fast clips, so the speed result is robustness to frame dropping. Without pauses between
+sentences, the learned detector raises sentence-boundary F1 from 32--37\% to 65--74\%, and the whole
+pipeline runs at up to 47 fps on a laptop CPU. Code, configurations and the demo are released.}
 
 \smallskip
 
@@ -130,10 +122,14 @@ This paper makes the following contributions:
   random speed and pause length, a stream-level evaluation on reassembled iSign videos, and an
   open-source web demo producing English text and speech. We show that a pause-threshold segmenter
   fails on fast or pause-free signing while the learned detector does not.
+\item An evaluation study of iSign translation: three seeds per main system with paired bootstrap tests,
+  a meaning-based score (BERTScore), a natural signing-rate analysis, and a controlled comparison on
+  ISLiM's released split that separates the effect of the data split and text normalisation from the
+  effect of the model.
 \end{itemize}
 Section~\ref{sec:related} covers related work, Section~\ref{sec:method} describes the method,
 Section~\ref{sec:setup} the experimental setup, Section~\ref{sec:results} presents results,
-Section~\ref{sec:limits} states limitations, and Section~\ref{sec:conclusion} concludes.
+Section~\ref{sec:discussion} discusses them, Section~\ref{sec:limits} states limitations, and Section~\ref{sec:conclusion} concludes.
 
 \section{Related Work}\label{sec:related}
 
@@ -164,6 +160,32 @@ which region helps.
 \paragraph{Speed perturbation} Changing playback speed is a standard augmentation in speech recognition
 \citep{ko2015audio}. We apply it to sign keypoints and, unlike prior work, also use it to build
 fast-signing \emph{test} sets.
+
+Table~\ref{tab:related} summarises how the closest ISL systems compare on the three gaps.
+
+\begin{table*}[t]
+\centering
+\caption{Closest ISL translation and recognition systems. BLEU-4 values are each paper's own numbers on
+its own data split and are not directly comparable (Section~\ref{sec:islim}); ``--'': not reported or not
+applicable.}
+\label{tab:related}
+\small\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccl@{}}
+\toprule
+System & Input & Face & Speed test & Live stream & Output & iSign BLEU-4 (split) \\
+\midrule
+iSign baseline \citep{joshi2024isign} & pose & -- & -- & -- & English & 1.47 (iSign) \\
+PoseStitch-SLT \citep{posestitch2025} & pose & -- & -- & -- & English & 3.43 \\
+Roychowdhury et al.\ \citep{roychowdhury2025motion} & RGB + flow & implicit & -- & -- & English & 8.58 (10k subset) \\
+Dhamecha et al.\ \citep{dhamecha2026temporal} & body + hands & -- & -- & -- & English & -- \\
+ISLiM \citep{ahmed2026islim} & pose & -- & -- & -- & English & 5.85 (per clip, normalised) \\
+SignFlow \citep{geetha2025signflow} & RGB + pose & -- & -- & \checkmark & glosses & -- (closed vocab.) \\
+ISL-CA \citep{nedungadi2025islca} & video & -- & -- & \checkmark{} (6.5\,s) & closed domain & -- \\
+\midrule
+\fast{} (ours) & pose & \checkmark{} (gated) & \checkmark & \checkmark & English + speech & 2.40 (per video), 4.88 (ISLiM split) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
 
 \section{Method}\label{sec:method}
 \input{fig_architecture}
@@ -247,10 +269,12 @@ translated.
 
 \section{Experimental Setup}\label{sec:setup}
 
-\paragraph{Data} iSign v1.1 \citep{joshi2024isign}: 127{,}237 clips with poses and a non-empty
-sentence; the test split has 5{,}325 clips. iSign
+\paragraph{Data} iSign v1.1 \citep{joshi2024isign}: 127{,}237 clips, of which 126{,}846 have a
+non-empty English sentence (10.8 words on average). iSign
 clip identifiers have the form \texttt{<video>-<n>}; we hash the source video to assign 90/5/5\% of
-\emph{videos} to train/validation/test, so no test sentence comes from a video seen in training.
+\emph{videos} to train/validation/test, so no test sentence comes from a video seen in training. This
+gives 115{,}577 / 5{,}944 / 5{,}325 clips from 5{,}501 / 282 / 275 videos; a test clip lasts 7.9\,s on
+average.
 Frames are kept at 10\,fps and at most 256 per clip.
 
 \paragraph{Systems} All systems share the decoder, optimiser and data (Table~\ref{tab:main}).
@@ -562,6 +586,40 @@ face: raised eyebrows mark a question and a head shake inserts ``not''. Appendix
 shows that the face stream and speed augmentation behave as intended there, and that on continuous
 streams the learned boundary detector keeps boundary F1 at 100 while the pause rule drops to 40 at
 2$\times$ speed. These numbers test the implementation, not ISL.
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What the face adds} Across seeds, the face does not reliably raise normal-speed BLEU-4 on a
+video-disjoint split, but it consistently helps in three places: when frames are dropped, on negation,
+and on meaning at 2$\times$. On ISLiM's per-clip split, where test signers were also seen in training,
+the gain is larger and clear at normal speed as well. A consistent reading is that facial and head
+cues carry information that is partly signer-specific and partly grammatical: the grammatical part
+(negation) transfers to unseen recordings, while the signer-specific part helps most when the signer
+is known. The gate analysis fits this picture: the gate stays mostly closed, opens a small set of
+channels, and shifts \emph{which} channels pass on negated sentences rather than how much face passes.
+The region ablation points to the mouth and eyebrows, in line with ISL linguistics.
+
+\paragraph{How iSign results should be reported} Our experiments show that three evaluation choices
+change iSign BLEU-4 as much as model design does. (i) A per-clip split puts clips of the same video in
+training and test (98.2\% of ISLiM's test clips); moving from our video-level split to ISLiM's split
+roughly doubles our scores. (ii) Normalising the references (lower case, no punctuation, placeholder
+tokens) adds about 0.8 BLEU-4 to the same outputs and rewards frequent placeholders. (iii) A single
+training run can differ from another seed by more than 0.5 BLEU-4, larger than many reported gains. We
+therefore recommend that iSign papers state the split unit and text processing, report several seeds
+with paired tests, and add a meaning-based score; our code
+releases the video-level split and the normalisation used for these comparisons.
+
+\paragraph{Practical use} The pipeline runs on a laptop CPU at up to 47 frames per second, and the
+learned detector removes the need for the signer to pause between sentences. The remaining bottleneck
+is translation quality: with BLEU-4 between 2 and 5, outputs often have the right sentence frame and
+polarity but wrong content words (Table~\ref{tab:examples}). The system is therefore suited to research
+and assisted communication, not to settings where an error has consequences.
+
+\paragraph{Threats to validity} All experiments use one dataset, mostly news and educational videos.
+Our 2$\times$ test drops frames uniformly and does not reproduce natural fast signing. Non-manual
+labels are derived from English text, not from annotated signing. BERTScore depends on a pretrained
+English model and is used here only to compare systems on the same references. Most ablations and the
+ISLiM-split experiments use fewer seeds than the main comparison.
 
 \section{Limitations}\label{sec:limits}
 Face keypoints from MediaPipe are noisy under occlusion by the hands, which are often in front of the
