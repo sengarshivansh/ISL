@@ -31,3 +31,6 @@
 - The IEEE Access class and fonts live in `paper/phase2/ieeeaccess/` (local only, not on GitHub: they are IEEE's files). Get them from the IEEE Access LaTeX template zip (ieeeaccess.ieee.org → Submission Guidelines).
 - The TikZ pipeline figure clashes with the IEEE Access class, so it is pre-rendered: `tectonic -X compile fig_architecture_standalone.tex && mv fig_architecture_standalone.pdf figs/fig_architecture.pdf`.
 - `paper_phase2_journal.tex` (IEEEtran layout) is superseded; edit the Access file from now on.
+
+## Complete project guide (for new teammates)
+- `paper/project_guide/FaST-ISL_Complete_Project_Guide.md` → `pdf/FaST-ISL_Complete_Project_Guide.pdf` (24 pages): the whole project explained simply. Update it when results change. Build: `cd paper/project_guide && pandoc FaST-ISL_Complete_Project_Guide.md -o pdf/FaST-ISL_Complete_Project_Guide.pdf --pdf-engine=tectonic -V geometry:margin=2.2cm -V mainfont="Arial" -V monofont="Menlo" -V fontsize=11pt -V colorlinks=true --toc --toc-depth=2 --metadata title="FaST-ISL: The Complete Project Guide"`
