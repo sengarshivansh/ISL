@@ -1,0 +1,6 @@
+# Baseline B0 on ISLiM's released per-clip split (90/5/5, seed 42) with their normalised text,
+# for a direct comparison with ISLiM's 5.85 BLEU-4. The notebook downloads the csv from their GitHub.
+name: ISLIM_B0
+model: {face_region: none, multirate: false}
+aug: {speed_prob: 0.0}
+data: {islim_csv: /tmp/islim/isign_all_pose_stitch.csv, islim_text: text}

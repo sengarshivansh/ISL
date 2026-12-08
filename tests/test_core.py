@@ -179,3 +179,17 @@ def test_group_by_video_handles_uids_without_index():
     items = [("vidA-2", ""), ("vidA-1", ""), ("noindex", ""), ("noindex", "")]
     groups = group_by_video(items)
     assert ["vidA-1", "vidA-2"] in groups
+
+
+def test_islim_normaliser_and_splits(tmp_path):
+    from islt.islim_split import Normaliser, basic_norm, load_splits
+    assert basic_norm("I can't pay Rs 500!") == "i cannot pay rs 5 0 0"
+    n = Normaliser(["He met Ravi there."] * 3)
+    assert n("He met Ravi there.") == "he met person there"
+    assert n("A zebra.") == "unknown unknown"          # both words have corpus frequency < 3
+    p = tmp_path / "s.csv"
+    p.write_text("uid,text,text_original,kp_file,split\n"
+                 "v1-0,a b,A b.,x,train\nv1-1,c,C.,x,test\nv2-0,d,D.,x,val\n")
+    s = load_splits(p)
+    assert s["test"] == [("v1-1", "c")] and len(s["train"]) == 1 and len(s["val"]) == 1
+    assert load_splits(p, "text_original")["val"] == [("v2-0", "D.")]

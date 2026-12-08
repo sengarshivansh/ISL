@@ -83,6 +83,13 @@ def build_data(cfg):
         clips = {**ctr, **cva, **cte}
         return {"train": tr, "val": va, "test": te}, clips.__getitem__
     splits, store = load_isign(d["shard_dir"], d["csv"], d["val_pct"], d["test_pct"], d["limit"])
+    if d.get("islim_csv"):  # ISLiM's per-clip split and normalised text (islt/islim_split.py)
+        from .islim_split import load_splits
+        have = set(store.index.keys())
+        splits = {k: [(u, t) for u, t in v if u in have]
+                  for k, v in load_splits(d["islim_csv"], d.get("islim_text", "text")).items()}
+        if d["limit"]:
+            splits = {k: v[: d["limit"]] for k, v in splits.items()}
     return splits, store.get
 
 

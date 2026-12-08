@@ -1,0 +1,5 @@
+# Final model F-MBH on ISLiM's released per-clip split with their normalised text (see ISLIM_B0.yaml).
+name: ISLIM_FMBH
+model: {face_region: [mouth, eyebrows, head], fusion: gate, multirate: true}
+aug: {speed_prob: 0.5}
+data: {islim_csv: /tmp/islim/isign_all_pose_stitch.csv, islim_text: text}
