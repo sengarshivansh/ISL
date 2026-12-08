@@ -13,8 +13,8 @@ _A plain-language companion to the **phase 2** paper `paper/phase2/paper_phase2_
 | # | Work | Weakness it fixes | Status |
 |---|---|---|---|
 | 1 | Comparable numbers: train on **ISLiM's per-clip split** (its sample IDs are released) and try T5-base | Low scores on our own split, so we can't compare with the state of the art | planned (revised 7 Dec, see note) |
-| 2 | Natural-speed test: group real test clips by signing rate | "2× speed is artificial" | clip statistics in run 10 |
-| 3 | 3rd seed for the face models | Only 2 seeds | **run 10** (Kaggle, user's account) |
+| 2 | Natural-speed test: group real test clips by signing rate | "2× speed is artificial" | ✅ **done 8 Dec**; honest negative result (see 7.5b) |
+| 3 | 3rd seed for the face models | Only 2 seeds | ✅ **done 8 Dec** (run 10); all main claims still hold |
 | 4 | Second dataset (How2Sign, ASL) | One dataset only | planned |
 | 5 | Human check of question/negation by an ISL interpreter | Automatic grammar labels | planned |
 
@@ -105,7 +105,8 @@ Each change made in phase 2 is explained in the matching section below **and** l
 1. ISL uses the face for grammar, but all recent pose-based ISL translators ignore the face, use one signing speed, and need pre-cut clips.
 2. We add (i) a gated face/head stream, (ii) speed robustness, (iii) a learned sentence-boundary detector for live signing.
 3. Normal-speed BLEU changes a lot from seed to seed, so it does not separate the systems.
-4. What holds across seeds: at **2× speed** our final model gets 2.11 ± 0.09 BLEU-4 vs 1.55 ± 0.02 for the baseline; **all 12 seed-vs-seed comparisons are significant**; face models lose only 6–7 % at 2× instead of 24 %; they keep more negations (51–57 % vs 42–47 %).
+4. What holds across seeds (now **3 seeds for every main model**): at **2× speed** our final model gets 2.14 ± 0.09 BLEU-4 vs 1.55 ± 0.02 for the baseline; **all 18 seed-vs-seed comparisons are significant**; face models lose only 6–7 % at 2× instead of 24 %; they keep more negations (51–57 % vs 42–47 %).
+4b. **New in phase 2:** on test clips that people sign fast *naturally*, the face does **not** help more than on slow clips. So we say the 2× result shows robustness to dropped frames, not yet to real fast signers.
 5. Mouth and eyebrows are the most useful face regions; gate beats concatenation.
 6. Learned boundary detector: F1 65–74 % without pauses (pause rule: 32–37 %).
 7. Runs on a laptop CPU: up to 47 fps, 180–240 ms per sentence.
@@ -248,14 +249,14 @@ Each change made in phase 2 is explained in the matching section below **and** l
 
 ### 7.1 Main result: what holds across seeds (+ Table "Seed variation")
 
-**What it says:** we trained the baseline 3 times (3 seeds) and FaST and the final model (F-MBH) 2 times each, and compared every face-model run with every baseline run (12 comparisons).
+**What it says:** we trained the baseline, FaST and the final model (F-MBH) **3 times each** (seeds 42, 7, 13), and compared every face-model run with every baseline run (18 comparisons). (Phase 1 had only 2 seeds for the face models and 12 comparisons; the third seeds came from run 10 on 8 Dec.)
 
-**Three results hold in all 12 comparisons:**
+**Three results hold in all 18 comparisons:**
 
 1. **Fast signing (2×):**
    - baseline 1.55 ± 0.02 BLEU-4;
-   - FaST 1.93 ± 0.05;
-   - final model 2.11 ± 0.09;
+   - FaST 1.95 ± 0.05;
+   - final model 2.14 ± 0.09;
    - all p < 0.001;
    - the baseline loses 24 % of its score when signing is twice as fast, the face models only 6–7 %.
 2. **Negation:** every face run keeps more "not" sentences (51–57 %) than every baseline run (42–47 %).
@@ -263,14 +264,16 @@ Each change made in phase 2 is explained in the matching section below **and** l
 
 **Two results that do NOT hold, and the paper says so:**
 
-- **Normal-speed BLEU:** the seeds differ too much (the baseline ranges from 1.80 to 2.35). Of the 12 comparisons, 5 favour the face model, 4 are ties and 3 favour the baseline, so **no claim** is made.
+- **Normal-speed BLEU:** the seeds differ too much (the baseline ranges from 1.80 to 2.35). Of the 18 comparisons, 8 favour the face model, 6 are ties and 4 favour the baseline, so **no claim** is made. (The final model is ahead *on average*, +0.21 BLEU-4, but not against every baseline run.)
 - **Question recall:** one baseline seed is as good as the face models.
 
 **Why it is written this way:** this paragraph used to say "+15 % BLEU" from a single run. More seeds showed that number was partly luck. A paper should **lead with what is solid**, so the section now opens with the seed-robust results. The single-run numbers moved to an "Ablations (single seed)" paragraph.
 
 **Strength:** the strongest, most defensible section of the paper. Admitting the failed claims makes reviewers trust the rest.
 
-**Weakness:** only 2 seeds for the face models (3 would be better).
+**Weakness:** 3 seeds is the usual minimum; more would be better. Fixed in phase 2: the face models now have 3 seeds like the baseline, so this weakness is mostly gone.
+
+**What changed with the third seed (8 Dec):** the numbers moved only slightly (2.11 → 2.14 and 1.93 → 1.95 at 2×), and every claim survived. The negation example count went down from 27 to 17, because now *all three* final-model runs must keep the "not"; it is a stricter test. Two old examples in the table failed the stricter test, so we replaced them with sentences where all 3 + 3 runs agree.
 
 ### 7.2 Ablations (single seed)
 
@@ -303,9 +306,28 @@ Each change made in phase 2 is explained in the matching section below **and** l
 
 **Why it matters:** this interaction is an interesting scientific finding, not just a number.
 
+### 7.5b Naturally fast signing (new in phase 2, 8 Dec)
+
+**What it says:** our 2× test speeds up a video by skipping frames, which is not how real people sign fast. So we checked the real test clips. We measured how fast each clip is signed (seconds of video per English word, and how fast the wrists move) and split the 5,325 clips into three equal groups: slow, middle and fast. Then we compared the baseline and the face models inside each group, averaged over the 3 seeds.
+
+**Result (honest):**
+- The final model (F-MBH) beats the baseline in **every** group on chrF (+0.30, +0.47, +0.41), and on BLEU-4 in the middle and fast groups.
+- But the gain in the fast group is **not bigger** than in the slow group (difference +0.09 BLEU-4, not significant). The wrist-speed grouping gives the same answer.
+- The full-face model shows no reliable gain in any group.
+
+**What we conclude in the paper:** the big 2× advantage shows the face models are robust to **dropped frames**. Whether they are better for **genuinely fast signers** is not proven, because iSign has no recordings of the same sentence signed at different speeds. This is also stated in the Limitations.
+
+**Why we did it:** a reviewer would say "2× is artificial". We tested it ourselves instead of waiting for the reviewer.
+
+**Strength:** it turns a hidden weakness into a stated, measured limitation. It also shows the final model's gain is spread across all signing rates, not just in one group.
+
+**Weakness / reviewer may ask:** "So your speed claim is weaker?" Answer: yes, and we narrowed the wording. The claim is now "robust to temporal resampling", which is exactly what we measured. A test set with natural fast signers (for example, recorded with the ISL teacher) is future work.
+
+**Code:** `python -m islt.natural_speed runs/runs_v2` → `runs/runs_v2/natural_speed.json`.
+
 ### 7.6 Non-manual grammar + Table "Examples"
 
-**What it says:** accuracy hardly changes (most sentences are statements), so we look at recall. Across all seeds: in 27 negated sentences both final-model seeds keep "not" and all three baselines lose it; only 3 cases go the other way. The table shows 4 examples, including one where "not" is right but the rest of the sentence is wrong.
+**What it says:** accuracy hardly changes (most sentences are statements), so we look at recall. Across all seeds: in 17 negated sentences all three final-model runs keep "not" and all three baselines lose it; only 3 cases go the other way. The table shows 4 examples, including one where "not" is right but the rest of the sentence is wrong.
 
 **Why show a failure example:** reviewers distrust papers with only perfect examples. Showing that content words are still often wrong is honest and matches the low BLEU.
 
@@ -357,7 +379,7 @@ The paper now has four figures. Each shows one main point at a glance, so a revi
 | Figure | What it shows | Why it is there |
 |---|---|---|
 | **Fig. 1: Pipeline** (architecture diagram) | Camera → MediaPipe → manual stream (body, hands) and non-manual stream (face regions, head pose) → **gate** → multi-rate conv → Transformer → T5 → English text and speech. Below it, the boundary detector cuts the live stream into sentences. | Reviewers expect an overview diagram; it explains the whole system in 10 seconds. |
-| **Fig. 2: Speed robustness** (line chart) | BLEU-4 at 1×, 1.5× and 2× speed; mean ± std over seeds for the baseline, full face and final model. | Our **strongest, seed-robust** result: the baseline drops to 1.55 at 2×, the face models stay at 1.93–2.11. |
+| **Fig. 2: Speed robustness** (line chart) | BLEU-4 at 1×, 1.5× and 2× speed; mean ± std over 3 seeds for the baseline, full face and final model. | Our **strongest, seed-robust** result: the baseline drops to 1.55 at 2×, the face models stay at 1.95–2.14. |
 | **Fig. 3: Face regions** (bar chart) | BLEU-4 at 1× and 2× for no face, each single region, the full face, and mouth+brows+head. | Shows at a glance that every region helps and that mouth and eyebrows help most (single seed; the caption says so). |
 | **Fig. 4: Sentence boundaries** (bar chart, 3 panels) | Boundary F1 of the pause rule vs the learned detector, for 0.8 s, 0.4 s and no pauses, at 3 speeds. | Shows clearly why the learned detector is needed: the pause rule collapses with fast or pause-free signing. |
 
@@ -374,7 +396,7 @@ The charts come straight from the result files, via `python -m islt.figures runs
 
 ## 8. Limitations
 
-**What it says:** noisy face keypoints under occlusion; automatic grammar tags; joined-clip streams; iSign is research-only; no Deaf user study yet.
+**What it says:** noisy face keypoints under occlusion; automatic grammar tags; joined-clip streams; the 2× test only drops frames, and on naturally fast clips the face gain is not larger (added in phase 2); iSign is research-only; no Deaf user study yet.
 
 **Why have this section:** most venues require it, and listing weaknesses ourselves stops reviewers from treating them as hidden flaws.
 
@@ -403,7 +425,8 @@ The charts come straight from the result files, via `python -m islt.figures runs
 
 1. Low absolute BLEU (about 2), like all pose-based iSign work → not claiming state of the art; T5-base and the official WSLP split are planned.
 2. Our own video-disjoint split → add the official WSLP split.
-3. Few seeds for some ablations → more seeds if GPU time allows.
+3. Few seeds for some ablations → main models now have 3 seeds each (done 8 Dec); single-region ablations still have 1.
+7. **New (8 Dec):** the speed claim holds for frame-dropping, but not (yet) for natural fast signing → wording narrowed; a test set of real fast signing is future work.
 4. Automatic grammar tags, no user study → annotated subset and a Deaf user study as future work.
 5. Done: the "Main result" section now leads with the seed-robust results; the single-seed ablations are labelled as such.
 6. The gate analysis shows small effects and an unproven noise-filter hypothesis → the paper words it carefully; a direct test (gate vs face-tracking confidence) is possible future work.
@@ -416,6 +439,8 @@ _Add one line every time the phase 2 paper changes: date, what changed, why._
 
 - **7 Dec 2026:** phase 2 started as an exact copy of phase 1. No content changes yet.
 - **7 Dec 2026:** plan revised. The official WSLP test answers are hidden, so step 1 now compares on ISLiM's per-clip split instead. Run 10 prepared on the user's own Kaggle account (Gauri's GPU quota is used up): third seeds of FaST and F-MBH, plus test-clip statistics for the natural-speed analysis.
+
+- **8 Dec 2026:** run 10 finished. Third seeds (seed 13) of FaST and F-MBH added: abstract, Main Result, seed table, Fig. 2, negation count (27 → 17, stricter: all three seeds) and two example rows replaced. All 18 seed pairs at 2× significant (p < 0.001). New section "Naturally Fast Signing" (honest negative result: no larger face gain on naturally fast clips), plus Limitations and Conclusion wording. New code: `islt/natural_speed.py`.
 
 ## Phase 1 history (for reference)
 

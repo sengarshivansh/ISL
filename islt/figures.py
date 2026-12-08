@@ -44,8 +44,8 @@ def style(ax):
 
 def fig_speed(runs, out):
     groups = [("Body + hands (B0), 3 seeds", ["B0_body_hands", "B0_seed2", "B0_seed3"], C1, "o"),
-              ("Full face, gated (FaST-ISL), 2 seeds", ["FaST", "FaST_seed2"], C2, "s"),
-              ("Mouth + brows + head (F-MBH), 2 seeds", ["F_mouth_brows_head", "F_mouth_brows_head_seed2"], C3, "^")]
+              ("Full face, gated (FaST-ISL), 3 seeds", ["FaST", "FaST_seed2", "FaST_seed3"], C2, "s"),
+              ("Mouth + brows + head (F-MBH), 3 seeds", ["F_mouth_brows_head", "F_mouth_brows_head_seed2", "F_mouth_brows_head_seed3"], C3, "^")]
     speeds = ["1.0", "1.5", "2.0"]
     x = np.array([1.0, 1.5, 2.0])
     fig, ax = plt.subplots(figsize=(COL_W, 2.6))

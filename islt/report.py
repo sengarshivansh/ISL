@@ -11,15 +11,17 @@ from pathlib import Path
 
 ORDER = ["B0_body_hands", "B0_seed2", "B0_seed3", "B1_speedaug", "F_mouth", "F_eyes", "F_eyebrows",
          "F_head", "F_mouth_brows", "F_mouth_brows_head", "F_mouth_brows_head_seed2",
-         "FaST_noaug", "FaST_concat", "FaST", "FaST_seed2"]
+         "F_mouth_brows_head_seed3", "FaST_noaug", "FaST_concat", "FaST", "FaST_seed2", "FaST_seed3"]
 LABELS = {"B0_body_hands": "Body + hands (baseline, B0)", "B0_seed2": "\\quad B0, seed 7",
           "B0_seed3": "\\quad B0, seed 13", "B1_speedaug": "+ speed aug, multi-rate (B1)",
           "F_mouth": "B1 + face: mouth", "F_eyes": "B1 + face: eyes", "F_eyebrows": "B1 + face: eyebrows",
           "F_head": "B1 + face: head pose", "F_mouth_brows": "B1 + mouth + eyebrows",
           "F_mouth_brows_head": "\\textbf{B1 + mouth + brows + head (F-MBH, final)}",
           "F_mouth_brows_head_seed2": "\\quad F-MBH, seed 7",
+          "F_mouth_brows_head_seed3": "\\quad F-MBH, seed 13",
           "FaST_noaug": "Full face, gated, w/o speed aug", "FaST_concat": "Full face, concat fusion",
-          "FaST": "Full face, gated (FaST-ISL)", "FaST_seed2": "\\quad full face, gated, seed 7"}
+          "FaST": "Full face, gated (FaST-ISL)", "FaST_seed2": "\\quad full face, gated, seed 7",
+          "FaST_seed3": "\\quad full face, gated, seed 13"}
 
 
 def load(runs: Path):
