@@ -58,6 +58,7 @@ Each change made in phase 2 is explained in the matching section below **and** l
 | **Non-manual markers** | Grammar shown with the face and head, not the hands: raised eyebrows (question), head shake (negation), mouth shapes. |
 | **BLEU-4** | Standard translation score (0–100). It counts how many 1-, 2-, 3- and 4-word sequences of our output also appear in the correct sentence. On iSign all systems score low (under 10). |
 | **chrF** | Like BLEU but on characters; more forgiving of small spelling or word-form differences. |
+| **BERTScore** | A *meaning* score: an AI language model (RoBERTa) checks how close our sentence is in meaning to the correct one, so paraphrases still count. Rescaled so that 0 ≈ unrelated and 100 = identical. |
 | **ROUGE-L** | Measures the longest common word sequence between output and reference. |
 | **Baseline (B0)** | The "normal" system we compare against: body + hands only, like current ISL work. |
 | **Ablation** | Removing or changing one part at a time to see how much that part matters. |
@@ -268,6 +269,11 @@ Each change made in phase 2 is explained in the matching section below **and** l
    - the baseline loses 24 % of its score when signing is twice as fast, the face models only 6–7 %.
 2. **Negation:** every face run keeps more "not" sentences (51–57 %) than every baseline run (42–47 %).
 3. **Streaming:** on continuous signing at 2×, the face models also lead (3.35 and 3.58 vs 2.75).
+4. **Meaning (BERTScore, added 8 Dec):** at 2× the final model beats every baseline run in meaning too (9 of 9 comparisons; 27.59 vs 26.46). At normal speed it is ahead on average (8 of 9). The full-face model is only slightly ahead.
+
+**Why we added BERTScore:** BLEU only counts exact word matches. At low scores like ours, reviewers ask "does the meaning improve, or just the wording?". BERTScore answers that with an open-source model, with no humans needed. We did **not** use COMET (another popular metric), because it needs the *source sentence* as text, and our source is a sign video.
+
+**Interesting side result:** in meaning terms, all models lose only 2–3 % at 2× (BLEU loses 6–24 %). So at 2× the models mostly lose exact wording, not the content.
 
 **Two results that do NOT hold, and the paper says so:**
 
@@ -353,7 +359,8 @@ What this tells us:
 2. **The face helps a lot on this split:** +0.84 BLEU at normal speed and +1.29 at 2×, both p < 0.001. On our own split, the normal-speed gain was within run-to-run luck; here it is clear. A likely reason: in their split the test signers were also seen in training, so the model can use person-specific facial cues. That's why we say their split measures *in-domain* performance and ours measures *new recordings*.
 3. **Fast signing again:** the baseline loses 29 % at 2×, our model only 15 %.
 4. **Negation:** 57 % vs 55 % at normal speed, 59 % vs 52 % at 2×. Question recall can't be measured, because their simplified text has no "?".
-5. **A side note:** both models write the word "person" about twice as often as the references do. It's a cheap way to score points on simplified text; we mention it so readers know.
+5. **Meaning (BERTScore):** our final model 18.74 vs baseline 15.98 (normal speed), 17.47 vs 14.76 (2×), both p < 0.001. (These numbers are lower than on our split because the simplified text without punctuation changes this score; compare models only within one split.)
+6. **A side note:** both models write the word "person" about twice as often as the references do. It's a cheap way to score points on simplified text; we mention it so readers know.
 
 **Weakness:** only one run (seed) per model on this split. The gap (0.84) is much bigger than our usual run-to-run variation (about 0.3), which makes it convincing, but a reviewer may still ask for more seeds.
 
@@ -482,6 +489,7 @@ _Add one line every time the phase 2 paper changes: date, what changed, why._
 - **8 Dec 2026:** ISLiM split analysed (98.2 % of their test clips share a video with their training clips; their text simplification alone adds about 0.8 BLEU to our scores). Run 11 prepared: B0 and F-MBH trained on their split. T5-base dropped because of the deadline. No paper text changed yet; the paper section comes after run 11.
 - **8 Dec 2026 (later):** paper section "Comparison With ISLiM's Split" added (98.2 % video overlap; +0.8 BLEU from their text simplification alone); intro sentence about 5.85 qualified. Run 11 numbers will be added when it finishes.
 - **8 Dec 2026 (evening):** run 11 results added: new Table "ISLiM split" (B0 4.04, F-MBH 4.88, ISLiM 5.85), face gain +0.84 / +1.29 at 2× (p < 0.001); abstract and conclusion updated.
+- **8 Dec 2026 (night):** BERTScore (meaning-based score) added to Metrics, Main Result (iv) and the ISLiM section. The final model wins at 2× in all 9 seed pairs; on ISLiM's split +2.8 (p < 0.001). COMET deliberately not used (needs a text source). New code: `islt/semantic.py`.
 
 ## Phase 1 history (for reference)
 

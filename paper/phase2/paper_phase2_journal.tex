@@ -265,7 +265,9 @@ the best validation BLEU-4. Each model trains in fp32 on one NVIDIA T4 (16\,GB),
 epoch; two models train side by side on a 2$\times$T4 machine.
 
 \paragraph{Metrics} BLEU-4 \citep{papineni2002bleu} with SacreBLEU \citep{post2018sacrebleu}, chrF
-\citep{popovic2015chrf} and ROUGE-L \citep{lin2004rouge}. \emph{Speed robustness}: the test set
+\citep{popovic2015chrf} and ROUGE-L \citep{lin2004rouge}; as a meaning-based score that does not need
+exact word matches, BERTScore F1 \citep{zhang2020bertscore} (RoBERTa-large, rescaled with the official
+baseline). Source-based metrics such as COMET do not apply, as the source is a sign video, not text. \emph{Speed robustness}: the test set
 replayed 1.5$\times$ and 2$\times$ faster. \emph{Non-manual accuracy}: a reference is a question if it
 ends with ``?'' and is negated if it contains a negation word (\emph{not, no, never, n't, \ldots});
 question (negation) accuracy is the share of test sentences where the output agrees with the reference
@@ -299,6 +301,13 @@ BLEU-4 and $+1.7$ to $+2.8$ chrF, all $p<0.001$). The baseline loses $24\pm9\%$ 
 (42--47\%); at 2$\times$ the gap is the same (49--53\% vs.\ 37--44\%).
 \emph{(iii) Streaming.} With the same learned segmentation, the face models also lead on continuous
 signing at 2$\times$ (stream BLEU-4 3.35 and 3.58 vs.\ 2.75; Section~\ref{sec:stream}).
+\emph{(iv) Meaning.} BERTScore, which rewards paraphrases, gives the same picture for the final model:
+at 2$\times$ F-MBH scores $27.59\pm0.43$ against $26.46\pm0.33$ for B0 and beats every baseline seed
+(9 of 9 pairs, $+0.30$ to $+1.73$, $p<0.05$), and at normal speed it is ahead on average
+($28.18\pm0.54$ vs.\ $27.28\pm0.93$; 8 of 9 pairs). The full-face \fast{} is only marginally ahead
+(7 of 9 pairs at 2$\times$, none of the gaps above 1 point). In meaning terms all models degrade far less
+at 2$\times$ than BLEU-4 suggests (B0 $-3\%$, F-MBH $-2\%$), so much of the BLEU-4 loss at 2$\times$ is
+lost wording rather than lost content.
 
 Two results do \emph{not} hold, and we report them as such. At normal speed the seeds differ by up to
 0.55 BLEU-4: B0 gives 1.80, 2.35 and 2.05 ($2.07\pm0.27$), F-MBH 2.40, 2.10 and 2.34 ($2.28\pm0.16$), and
@@ -438,7 +447,8 @@ F-MBH keeps more negations (57\% vs.\ 55\% at 1$\times$, 59\% vs.\ 52\% at 2$\ti
 cannot be measured because the normalised text has no question marks). One reading of the larger gain
 is that, with the test signers seen in training, signer-specific facial cues become usable; this split
 measures in-domain performance, while our video-level split measures generalisation to new recordings.
-Both models also over-produce the placeholder \emph{person} (8.6--9.3\% of output tokens vs.\ 4.9\% in
+BERTScore confirms the gain ($18.74$ vs.\ $15.98$ at
+1$\times$, $[2.40, 3.09]$; $17.47$ vs.\ $14.76$ at 2$\times$; both $p<0.001$). Both models also over-produce the placeholder \emph{person} (8.6--9.3\% of output tokens vs.\ 4.9\% in
 the references), a cheap way to match normalised references that raw-text scoring does not reward.
 
 \begin{table}[t]
