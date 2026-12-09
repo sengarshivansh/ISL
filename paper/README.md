@@ -34,3 +34,5 @@
 
 ## Complete project guide (for new teammates)
 - `paper/project_guide/FaST-ISL_Complete_Project_Guide.md` → `pdf/FaST-ISL_Complete_Project_Guide.pdf` (24 pages): the whole project explained simply. Update it when results change. Build: `cd paper/project_guide && pandoc FaST-ISL_Complete_Project_Guide.md -o pdf/FaST-ISL_Complete_Project_Guide.pdf --pdf-engine=tectonic -V geometry:margin=2.2cm -V mainfont="Arial" -V monofont="Menlo" -V fontsize=11pt -V colorlinks=true --toc --toc-depth=2 --metadata title="FaST-ISL: The Complete Project Guide"`
+
+- `paper/phase2/explanation/pdf/FaST-ISL_visual_explanation.pdf` (36 slides, 16:9): the phase 2 explanation as a visual, learner-friendly deck. Every short form is expanded in brackets on each slide (the build fails if one is missing). Build: `cd paper/phase2/explanation/slides && python3 build_slides.py` (needs Google Chrome). Update it together with the written explanation when results change.

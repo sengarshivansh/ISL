@@ -530,6 +530,7 @@ _Add one line every time the phase 2 paper changes: date, what changed, why._
 - **8 Dec 2026 (night, 2):** journal-length content: abstract shortened to 243 words (IEEE Access limit ~250); comparison table of related systems (Table 1); 5th contribution (evaluation study); new Discussion section; data paragraph corrected (126,846 clips have a sentence, not 127,237) and split sizes added. Next: move everything into the IEEE Access template once downloaded.
 - **8 Dec 2026 (night, 3):** paper moved into the official IEEE Access template (`paper_phase2_access.tex`, 10 pages). TODOs for the team: funding footnote and author biographies.
 - **9 Dec 2026:** run 12 (second seeds, seed 7, on ISLiM's split) added. Table "ISLiM split" now shows the mean ± std of two seeds (B0 4.11, F-MBH 4.82); the face wins all 8 seed-pair tests on BLEU-4 and all 8 on BERTScore (p < 0.001). Abstract, ISLiM section, related-systems table, Discussion and Conclusion updated. Files: `runs_v2/significance_islim_2x2.json`, `significance_bertscore_islim_2x2.json`.
+- **9 Dec 2026 (evening):** visual slide version of this explanation added: `pdf/FaST-ISL_visual_explanation.pdf` (36 slides; source `slides/build_slides.py`). Same content, with diagrams and charts; every short form written out in brackets on each slide.
 - **9 Dec 2026 (later):** the ± values in the ISLiM table now use the sample standard deviation, like every other table in the paper (for example 4.82 ± 0.09 instead of ± 0.07). Averages unchanged.
 
 ## Phase 1 history (for reference)
