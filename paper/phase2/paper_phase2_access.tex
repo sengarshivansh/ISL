@@ -447,18 +447,18 @@ without retraining: F-MBH rises from 2.40 to 3.36 BLEU-4 and B0 from 1.80 to 2.5
 alone is worth about 0.8 BLEU-4.
 We then trained B0 and F-MBH (two seeds each, 42 and 7, otherwise unchanged) on exactly ISLiM's split and
 normalised text and scored them on its 6{,}304 test clips with the same BLEU (Table~\ref{tab:islim}).
-B0 reaches $4.11\pm0.07$ BLEU-4 and F-MBH $4.82\pm0.07$, so the split and text account for most of the distance to
+B0 reaches $4.11\pm0.10$ BLEU-4 and F-MBH $4.82\pm0.09$, so the split and text account for most of the distance to
 ISLiM's 5.85; the remaining gap of about one point may come from ISLiM's larger encoder ($d=512$) and
 much longer training (200 epochs vs.\ our 20; our validation BLEU-4 had nearly levelled off). On this second split the face gain is much larger than on ours and, unlike on our split, it holds at
 normal speed in every seed pair: across the four F-MBH/B0 seed pairs it is $+0.57$ to $+0.84$ BLEU-4
 and $+0.61$ to $+1.29$ chrF at normal speed, and $+0.99$ to $+1.29$ BLEU-4 at 2$\times$ (all eight
 comparisons $p<0.001$). B0 again loses more at 2$\times$ (29\% vs.\ 16\%) and F-MBH keeps more
-negations ($57.0\pm0.3$\% vs.\ $53.7\pm1.2$\% at 1$\times$, $56.5\pm2.8$\% vs.\ $51.7\pm0.1$\% at
+negations ($57.0\pm0.4$\% vs.\ $53.7\pm1.7$\% at 1$\times$, $56.5\pm4.0$\% vs.\ $51.7\pm0.1$\% at
 2$\times$; question recall cannot be measured because the normalised text has no question marks). One reading of the larger gain
 is that, with the test signers seen in training, signer-specific facial cues become usable; this split
 measures in-domain performance, while our video-level split measures generalisation to new recordings.
-BERTScore confirms the gain ($18.58\pm0.16$ vs.\ $16.40\pm0.42$ at 1$\times$, $17.42\pm0.05$ vs.\
-$15.02\pm0.26$ at 2$\times$; all eight seed-pair comparisons $p<0.001$, differences $+1.59$ to $+2.76$). Both models also over-produce the placeholder \emph{person} (8.6--9.3\% of output tokens vs.\ 4.9\% in
+BERTScore confirms the gain ($18.58\pm0.23$ vs.\ $16.40\pm0.60$ at 1$\times$, $17.42\pm0.07$ vs.\
+$15.02\pm0.37$ at 2$\times$; all eight seed-pair comparisons $p<0.001$, differences $+1.59$ to $+2.76$). Both models also over-produce the placeholder \emph{person} (8.6--9.3\% of output tokens vs.\ 4.9\% in
 the references), a cheap way to match normalised references that raw-text scoring does not reward.
 
 \begin{table}[t]
@@ -473,8 +473,8 @@ F-MBH seed beats every B0 seed at both speeds (8 paired tests, all $p<0.001$).}
 System & BLEU-4 1$\times$ & chrF 1$\times$ & BLEU-4 2$\times$ & Drop (\%) \\
 \midrule
 ISLiM \citep{ahmed2026islim} & 5.85 & -- & -- & -- \\
-B0 body+hands (ours) & $4.11\pm0.07$ & $20.16\pm0.20$ & $2.93\pm0.07$ & 29 \\
-F-MBH (ours) & $\mathbf{4.82\pm0.07}$ & $\mathbf{21.11\pm0.14}$ & $\mathbf{4.07\pm0.07}$ & \textbf{16} \\
+B0 body+hands (ours) & $4.11\pm0.10$ & $20.16\pm0.28$ & $2.93\pm0.10$ & 29 \\
+F-MBH (ours) & $\mathbf{4.82\pm0.09}$ & $\mathbf{21.11\pm0.20}$ & $\mathbf{4.07\pm0.10}$ & \textbf{16} \\
 \bottomrule
 \end{tabular}}
 \end{table}

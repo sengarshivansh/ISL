@@ -438,8 +438,8 @@ ISLiM (WSLP 2026) reports 5.85 BLEU-4 and released its data split. We checked it
 | | Normal | 2× | Drop | BERTScore normal |
 |---|---|---|---|---|
 | ISLiM (their paper) | 5.85 | — | — | — |
-| Our baseline B0 | 4.11 ± 0.07 | 2.93 ± 0.07 | 29 % | 16.40 |
-| **Our F-MBH** | **4.82 ± 0.07** | **4.07 ± 0.07** | **16 %** | **18.58** |
+| Our baseline B0 | 4.11 ± 0.10 | 2.93 ± 0.10 | 29 % | 16.40 |
+| **Our F-MBH** | **4.82 ± 0.09** | **4.07 ± 0.10** | **16 %** | **18.58** |
 
 - So **most of the gap to ISLiM comes from how they test**. About 1 point remains, possibly from their larger encoder and 10× longer training (200 vs. our 20 epochs; our validation score had nearly levelled off).
 - On this split the face helps **much more**, and in every run pairing: across the 4 face-vs-baseline seed pairs, +0.57 to +0.84 BLEU-4 at normal speed and +0.99 to +1.29 at 2× (all 8 tests p < 0.001); BERTScore +1.6 to +2.8 (also 8/8). A likely reason: with test signers also seen in training, signer-specific facial cues become useful. Their split measures in-domain performance; ours measures new recordings.

@@ -376,8 +376,8 @@ The intro sentence about "5.85" now also says it was measured on a per-clip spli
 | | Normal speed | 2× speed | Drop at 2× |
 |---|---|---|---|
 | ISLiM (their paper) | 5.85 | – | – |
-| Our baseline (body + hands) | 4.11 ± 0.07 | 2.93 ± 0.07 | 29 % |
-| **Our final model (with face)** | **4.82 ± 0.07** | **4.07 ± 0.07** | **16 %** |
+| Our baseline (body + hands) | 4.11 ± 0.10 | 2.93 ± 0.10 | 29 % |
+| **Our final model (with face)** | **4.82 ± 0.09** | **4.07 ± 0.10** | **16 %** |
 
 Single runs: baseline 4.04 / 2.86 (seed 42) and 4.18 / 3.00 (seed 7); final model 4.88 / 4.14 (seed 42) and 4.75 / 4.00 (seed 7).
 
@@ -507,7 +507,7 @@ Journals expect a Discussion that interprets the results instead of only listing
 
 1. Low absolute BLEU (about 2 on our strict split; 4.82 on ISLiM's split vs their 5.85) → not claiming state of the art; the ISLiM comparison shows most of the gap comes from the split and text cleaning.
 2. Our own video-disjoint split → add the official WSLP split.
-3. Few seeds for some ablations → main models now have 3 seeds each (done 8 Dec); single-region ablations and the ISLiM-split runs still have 1.
+3. Few seeds for some ablations → main models now have 3 seeds each (done 8 Dec); single-region ablations still have 1 seed and the ISLiM-split runs 2 (done 9 Dec).
 7. **New (8 Dec):** the speed claim holds for frame-dropping, but not (yet) for natural fast signing → wording narrowed; a test set of real fast signing is future work.
 4. Automatic grammar tags, no user study → annotated subset and a Deaf user study as future work.
 5. Done: the "Main result" section now leads with the seed-robust results; the single-seed ablations are labelled as such.
@@ -530,6 +530,7 @@ _Add one line every time the phase 2 paper changes: date, what changed, why._
 - **8 Dec 2026 (night, 2):** journal-length content: abstract shortened to 243 words (IEEE Access limit ~250); comparison table of related systems (Table 1); 5th contribution (evaluation study); new Discussion section; data paragraph corrected (126,846 clips have a sentence, not 127,237) and split sizes added. Next: move everything into the IEEE Access template once downloaded.
 - **8 Dec 2026 (night, 3):** paper moved into the official IEEE Access template (`paper_phase2_access.tex`, 10 pages). TODOs for the team: funding footnote and author biographies.
 - **9 Dec 2026:** run 12 (second seeds, seed 7, on ISLiM's split) added. Table "ISLiM split" now shows the mean ± std of two seeds (B0 4.11, F-MBH 4.82); the face wins all 8 seed-pair tests on BLEU-4 and all 8 on BERTScore (p < 0.001). Abstract, ISLiM section, related-systems table, Discussion and Conclusion updated. Files: `runs_v2/significance_islim_2x2.json`, `significance_bertscore_islim_2x2.json`.
+- **9 Dec 2026 (later):** the ± values in the ISLiM table now use the sample standard deviation, like every other table in the paper (for example 4.82 ± 0.09 instead of ± 0.07). Averages unchanged.
 
 ## Phase 1 history (for reference)
 
