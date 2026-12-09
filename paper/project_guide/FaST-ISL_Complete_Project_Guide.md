@@ -33,7 +33,7 @@ Numbers in this guide come from our result files (`runs/runs_v2/`) and the paper
 3. Our model is closer in **meaning** to the correct sentence, measured by an AI meaning score (BERTScore).
 4. Our sentence-boundary detector works even without pauses, where a simple pause rule fails.
 5. The whole system runs in real time on a normal laptop, without a graphics card.
-6. We showed that the best published ISL score (ISLiM, 5.85 BLEU) was measured in an easier way than ours. On their own test setup we get 4.88, and most of the gap between us comes from how they tested.
+6. We showed that the best published ISL score (ISLiM, 5.85 BLEU) was measured in an easier way than ours. On their own test setup we get 4.82 (average of two runs), and most of the gap between us comes from how they tested.
 
 **What we are honest about.** Translation quality is still low for every ISL system in the world (ours included), so this is a research prototype, not a product. At normal signing speed, our improvement is not reliable on our strict test. And our "fast signing" test is artificial (we skip frames), so we cannot yet claim the model is better for people who naturally sign fast.
 
@@ -142,7 +142,7 @@ Before building anything, we read about 36 papers on sign language recognition a
 | ISLiM (WSLP 2026) | pose | no | no | no | English | 5.85 (easier split, see 8.9) |
 | SignFlow (2025) | video + pose | no | no | yes | glosses only | closed vocabulary |
 | ISL-CA (2025) | video | no | no | yes (6.5 s) | closed domain | — |
-| **FaST-ISL (ours)** | pose | **yes (gated)** | **yes** | **yes** | **English + speech** | 2.40 (strict split), 4.88 (ISLiM split) |
+| **FaST-ISL (ours)** | pose | **yes (gated)** | **yes** | **yes** | **English + speech** | 2.40 (strict split), 4.82 (ISLiM split) |
 
 Each paper's BLEU comes from its own data split, so these numbers cannot be compared directly. Section 8.9 explains why.
 
@@ -324,7 +324,7 @@ AdamW optimiser (learning rate 0.0003 for the encoder, 0.0001 for T5, weight dec
 | 9 | 6 Dec | Gauri (CPU) | Gate analysis for 9 models (GPU queue was stuck, ran on CPU) |
 | 10 | 8 Dec | Shivansh | Third seeds of FaST and F-MBH, clip statistics |
 | 11 | 8 Dec | Shivansh | B0 and F-MBH on ISLiM's split |
-| 12 | 8–9 Dec | Shivansh | Second seeds on ISLiM's split (running at the time of writing) |
+| 12 | 8–9 Dec | Shivansh | Second seeds (seed 7) on ISLiM's split: B0 4.18, F-MBH 4.75 |
 
 - **Sequential runs only:** we decided to run one Kaggle account at a time, not several in parallel, to keep things simple and avoid duplicate work.
 - **When the GPU queue was stuck,** we waited, tried another account, or switched to CPU for light jobs. We discussed Colab (about Rs 1,000 per 100 compute units) and other platforms as backups but did not need them.
@@ -433,18 +433,18 @@ ISLiM (WSLP 2026) reports 5.85 BLEU-4 and released its data split. We checked it
 1. **Their test overlaps their training:** 98.2 % of their 6,304 test clips come from a video that also has clips in their training set (ours: 0 %).
 2. **Their reference sentences are simplified before scoring:** lower case, no punctuation, numbers split into digits, rare words replaced by "unknown", and capitalised words inside a sentence replaced by "person" (4.9 % of all test words become "person").
 3. **Scoring our existing outputs their way** (no retraining) raises F-MBH from 2.40 to 3.36 and B0 from 1.80 to 2.56: about +0.8 BLEU from the scoring alone.
-4. **Training our models on exactly their split and text (run 11):**
+4. **Training our models on exactly their split and text (runs 11 and 12, two seeds each; mean ± std):**
 
 | | Normal | 2× | Drop | BERTScore normal |
 |---|---|---|---|---|
 | ISLiM (their paper) | 5.85 | — | — | — |
-| Our baseline B0 | 4.04 | 2.86 | 29 % | 15.98 |
-| **Our F-MBH** | **4.88** | **4.14** | **15 %** | **18.74** |
+| Our baseline B0 | 4.11 ± 0.07 | 2.93 ± 0.07 | 29 % | 16.40 |
+| **Our F-MBH** | **4.82 ± 0.07** | **4.07 ± 0.07** | **16 %** | **18.58** |
 
 - So **most of the gap to ISLiM comes from how they test**. About 1 point remains, possibly from their larger encoder and 10× longer training (200 vs. our 20 epochs; our validation score had nearly levelled off).
-- On this split the face helps **much more**: +0.84 BLEU-4 at normal speed (95 % CI [0.66, 1.03]) and +1.29 at 2×, both p < 0.001; BERTScore +2.8. A likely reason: with test signers also seen in training, signer-specific facial cues become useful. Their split measures in-domain performance; ours measures new recordings.
+- On this split the face helps **much more**, and in every run pairing: across the 4 face-vs-baseline seed pairs, +0.57 to +0.84 BLEU-4 at normal speed and +0.99 to +1.29 at 2× (all 8 tests p < 0.001); BERTScore +1.6 to +2.8 (also 8/8). A likely reason: with test signers also seen in training, signer-specific facial cues become useful. Their split measures in-domain performance; ours measures new recordings.
 - Both models write "person" about twice as often as the references do (8.6–9.3 % vs. 4.9 %), a cheap way to score on simplified text.
-- We do **not** claim to beat ISLiM. We claim a fair, measured comparison. (Run 12 adds a second seed for this table.)
+- We do **not** claim to beat ISLiM. We claim a fair, measured comparison.
 - We re-implemented their text cleaning ourselves (it reproduces 99.8 % of their references) instead of running their downloaded script.
 
 ## 8.10 Streaming and latency
@@ -476,12 +476,12 @@ ISLiM (WSLP 2026) reports 5.85 BLEU-4 and released its data split. We checked it
 
 **Weaknesses (and our answer)**
 
-1. **Low absolute BLEU** (2.4 on our strict split, 4.88 on ISLiM's): true for all pose-based iSign work; we don't claim state of the art; the ISLiM analysis shows most of the gap is the test setup.
+1. **Low absolute BLEU** (2.4 on our strict split, 4.82 on ISLiM's): true for all pose-based iSign work; we don't claim state of the art; the ISLiM analysis shows most of the gap is the test setup.
 2. **Still about 1 BLEU below ISLiM on their split:** possibly bigger encoder and much longer training; stated honestly.
 3. **One dataset** (iSign, mostly news/education, interpreters): a second dataset is future work.
 4. **Artificial speed test:** narrowed claim; a set of real fast signers (e.g., recorded with an ISL teacher) is future work.
 5. **Automatic grammar labels** from English text, not from the signing; a hand-annotated subset is future work.
-6. **Fewer seeds** for the single-region ablations and the ISLiM split (run 12 adds a second).
+6. **Fewer seeds** for the single-region ablations (one) and the ISLiM split (two instead of three).
 7. **No Deaf user study yet.**
 
 ---
@@ -515,7 +515,7 @@ It is a respected, fast, broad IEEE journal that accepts applied systems papers 
 
 ## 10.4 Still to do
 
-1. Add run 12 (second seeds on ISLiM's split).
+1. DONE (9 Dec): run 12 added.
 2. Team details: funding line and author biographies (red TODOs in the PDF).
 3. Full proofread, cover letter, team review.
 4. Decide on the publication fee.
@@ -550,8 +550,8 @@ It is a respected, fast, broad IEEE journal that accepts applied systems papers 
 
 # 12. Questions reviewers (or teachers) may ask, with answers
 
-- **"Why is BLEU so low?"** All pose-based iSign systems are low (original baseline 1.47). We use a strict video-level split; on ISLiM's easier split we reach 4.88. We compare against a matched baseline and do not claim state of the art.
-- **"Is the face gain real or luck?"** At 2× it holds in all 18 seed pairs (p < 0.001) and in meaning (9/9). At normal speed it is not reliable on our split, and we say so. On ISLiM's split it is large (+0.84, p < 0.001).
+- **"Why is BLEU so low?"** All pose-based iSign systems are low (original baseline 1.47). We use a strict video-level split; on ISLiM's easier split we reach 4.82. We compare against a matched baseline and do not claim state of the art.
+- **"Is the face gain real or luck?"** At 2× it holds in all 18 seed pairs (p < 0.001) and in meaning (9/9). At normal speed it is not reliable on our split, and we say so. On ISLiM's split it is large and holds in all 4 seed pairs (+0.57 to +0.84, all p < 0.001).
 - **"2× speed is artificial."** Yes. We tested natural signing rates: the face helps for slow and fast signers alike, but not more for fast ones. The paper says the result is robustness to frame dropping.
 - **"Your grammar labels are automatic."** Yes, from English punctuation and negation words. That is a proxy; an expert-annotated subset is future work.
 - **"Why not use video?"** Privacy, real-time on a laptop, and comparability with ISL pose-based work.

@@ -48,7 +48,7 @@ systems, but three gains hold in every seed pair. At twice the signing speed, th
 eyebrows and head pose) reaches 2.14 BLEU-4 against 1.55 for a body-and-hands baseline, with all 18 seed
 pairs significant; it recovers more negations (recall 51--57\% against 42--47\%); and it scores higher
 on the meaning-based BERTScore. On the per-clip split released with the ISLiM system, the same model
-reaches 4.88 BLEU-4 against 4.04 for the baseline, and we show that most of the distance to ISLiM's 5.85
+reaches 4.82 BLEU-4 against 4.11 for the baseline (two seeds each, all four seed pairs significant), and we show that most of the distance to ISLiM's 5.85
 comes from that split's train--test video overlap and text normalisation. The face gain is not larger
 on naturally fast clips, so the speed result is robustness to frame dropping. Without pauses between
 sentences, the learned detector raises sentence-boundary F1 from 32--37\% to 65--74\%, and the whole
@@ -167,7 +167,7 @@ ISLiM \citep{ahmed2026islim} & pose & -- & -- & -- & English & 5.85 (per clip, n
 SignFlow \citep{geetha2025signflow} & RGB + pose & -- & -- & \checkmark & glosses & -- (closed vocab.) \\
 ISL-CA \citep{nedungadi2025islca} & video & -- & -- & \checkmark{} (6.5\,s) & closed domain & -- \\
 \midrule
-\fast{} (ours) & pose & \checkmark{} (gated) & \checkmark & \checkmark & English + speech & 2.40 (per video), 4.88 (ISLiM split) \\
+\fast{} (ours) & pose & \checkmark{} (gated) & \checkmark & \checkmark & English + speech & 2.40 (per video), 4.82 (ISLiM split) \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -445,25 +445,27 @@ three replaced by \emph{unknown} and capitalised words inside a sentence replace
 released references) and applied it to the outputs of our existing models on our own test set,
 without retraining: F-MBH rises from 2.40 to 3.36 BLEU-4 and B0 from 1.80 to 2.56, so the scoring
 alone is worth about 0.8 BLEU-4.
-We then trained B0 and F-MBH (one seed each, otherwise unchanged) on exactly ISLiM's split and
+We then trained B0 and F-MBH (two seeds each, 42 and 7, otherwise unchanged) on exactly ISLiM's split and
 normalised text and scored them on its 6{,}304 test clips with the same BLEU (Table~\ref{tab:islim}).
-B0 reaches 4.04 BLEU-4 and F-MBH 4.88, so the split and text account for most of the distance to
+B0 reaches $4.11\pm0.07$ BLEU-4 and F-MBH $4.82\pm0.07$, so the split and text account for most of the distance to
 ISLiM's 5.85; the remaining gap of about one point may come from ISLiM's larger encoder ($d=512$) and
-much longer training (200 epochs vs.\ our 20; our validation BLEU-4 had nearly levelled off). On this second split the face gain is much larger than on ours:
-$+0.84$ BLEU-4 ($[0.66, 1.03]$) and $+1.29$ chrF at normal speed, and $+1.29$ BLEU-4 ($[1.09, 1.50]$)
-and $+3.18$ chrF at 2$\times$ (all $p<0.001$). B0 again loses more at 2$\times$ (29\% vs.\ 15\%) and
-F-MBH keeps more negations (57\% vs.\ 55\% at 1$\times$, 59\% vs.\ 52\% at 2$\times$; question recall
-cannot be measured because the normalised text has no question marks). One reading of the larger gain
+much longer training (200 epochs vs.\ our 20; our validation BLEU-4 had nearly levelled off). On this second split the face gain is much larger than on ours and, unlike on our split, it holds at
+normal speed in every seed pair: across the four F-MBH/B0 seed pairs it is $+0.57$ to $+0.84$ BLEU-4
+and $+0.61$ to $+1.29$ chrF at normal speed, and $+0.99$ to $+1.29$ BLEU-4 at 2$\times$ (all eight
+comparisons $p<0.001$). B0 again loses more at 2$\times$ (29\% vs.\ 16\%) and F-MBH keeps more
+negations ($57.0\pm0.3$\% vs.\ $53.7\pm1.2$\% at 1$\times$, $56.5\pm2.8$\% vs.\ $51.7\pm0.1$\% at
+2$\times$; question recall cannot be measured because the normalised text has no question marks). One reading of the larger gain
 is that, with the test signers seen in training, signer-specific facial cues become usable; this split
 measures in-domain performance, while our video-level split measures generalisation to new recordings.
-BERTScore confirms the gain ($18.74$ vs.\ $15.98$ at
-1$\times$, $[2.40, 3.09]$; $17.47$ vs.\ $14.76$ at 2$\times$; both $p<0.001$). Both models also over-produce the placeholder \emph{person} (8.6--9.3\% of output tokens vs.\ 4.9\% in
+BERTScore confirms the gain ($18.58\pm0.16$ vs.\ $16.40\pm0.42$ at 1$\times$, $17.42\pm0.05$ vs.\
+$15.02\pm0.26$ at 2$\times$; all eight seed-pair comparisons $p<0.001$, differences $+1.59$ to $+2.76$). Both models also over-produce the placeholder \emph{person} (8.6--9.3\% of output tokens vs.\ 4.9\% in
 the references), a cheap way to match normalised references that raw-text scoring does not reward.
 
 \begin{table}[t]
 \centering
 \caption{Trained and tested on ISLiM's per-clip split and normalised text (6{,}304 test clips;
-lower-cased sacreBLEU, as in \citep{ahmed2026islim}). One seed per model; F-MBH vs.\ B0: all $p<0.001$.}
+lower-cased sacreBLEU, as in \citep{ahmed2026islim}). Mean $\pm$ std over two seeds per model; every
+F-MBH seed beats every B0 seed at both speeds (8 paired tests, all $p<0.001$).}
 \label{tab:islim}
 \small\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
@@ -471,8 +473,8 @@ lower-cased sacreBLEU, as in \citep{ahmed2026islim}). One seed per model; F-MBH 
 System & BLEU-4 1$\times$ & chrF 1$\times$ & BLEU-4 2$\times$ & Drop (\%) \\
 \midrule
 ISLiM \citep{ahmed2026islim} & 5.85 & -- & -- & -- \\
-B0 body+hands (ours) & 4.04 & 19.96 & 2.86 & 29 \\
-F-MBH (ours) & \textbf{4.88} & \textbf{21.25} & \textbf{4.14} & \textbf{15} \\
+B0 body+hands (ours) & $4.11\pm0.07$ & $20.16\pm0.20$ & $2.93\pm0.07$ & 29 \\
+F-MBH (ours) & $\mathbf{4.82\pm0.07}$ & $\mathbf{21.11\pm0.14}$ & $\mathbf{4.07\pm0.07}$ & \textbf{16} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -604,7 +606,7 @@ and assisted communication, not to settings where an error has consequences.
 Our 2$\times$ test drops frames uniformly and does not reproduce natural fast signing. Non-manual
 labels are derived from English text, not from annotated signing. BERTScore depends on a pretrained
 English model and is used here only to compare systems on the same references. Most ablations and the
-ISLiM-split experiments use fewer seeds than the main comparison.
+ISLiM-split experiments use fewer seeds than the main comparison (two instead of three).
 
 \section{Limitations}\label{sec:limits}
 Face keypoints from MediaPipe are noisy under occlusion by the hands, which are often in front of the
@@ -625,7 +627,7 @@ gains do not lie in normal-speed BLEU-4, which varies as much between seeds as b
 three places that hold in every comparison: replayed fast signing (2.14 vs.\ 1.55 BLEU-4 at 2$\times$,
 all 18 seed pairs $p<0.001$), negation (recall 51--57\% vs.\ 42--47\%) and live segmentation (boundary F1
 65--74\% vs.\ 32--37\% without pauses). The mouth and eyebrows are the most useful facial regions, and
-the whole pipeline runs in real time on a laptop CPU. On ISLiM's per-clip split the face gain is larger still ($+0.84$ BLEU-4), and most of the gap to
+the whole pipeline runs in real time on a laptop CPU. On ISLiM's per-clip split the face gain is larger still ($+0.71$ BLEU-4 on average, significant in every seed pair), and most of the gap to
 ISLiM comes from its split and text normalisation. On naturally fast clips the face gain does not grow,
 so robustness to real fast signing remains to be shown. Future work includes the official WSLP test
 split, larger decoders, a second sign language, a hand-annotated non-manual test set, and a study with

@@ -12,9 +12,9 @@ _A plain-language companion to the **phase 2** paper `paper/phase2/paper_phase2_
 
 | # | Work | Weakness it fixes | Status |
 |---|---|---|---|
-| 1 | Comparable numbers: train on **ISLiM's per-clip split** (its sample IDs are released) | Low scores on our own split, so we can't compare with the state of the art | ✅ **done 8 Dec** (run 11): 4.88 vs ISLiM 5.85; face +0.84 (p < 0.001). T5-base dropped for time |
-| 2 | Natural-speed test: group real test clips by signing rate | "2× speed is artificial" | ✅ **done 8 Dec**; honest negative result (see 7.5b) |
-| 3 | 3rd seed for the face models | Only 2 seeds | ✅ **done 8 Dec** (run 10); all main claims still hold |
+| 1 | Comparable numbers: train on **ISLiM's per-clip split** (its sample IDs are released) | Low scores on our own split, so we can't compare with the state of the art | **DONE:** **done 8–9 Dec** (runs 11 + 12, two seeds): 4.82 vs ISLiM 5.85; face +0.71 on average, significant in all 4 seed pairs (p < 0.001). T5-base dropped for time |
+| 2 | Natural-speed test: group real test clips by signing rate | "2× speed is artificial" | **DONE:** **done 8 Dec**; honest negative result (see 7.5b) |
+| 3 | 3rd seed for the face models | Only 2 seeds | **DONE:** **done 8 Dec** (run 10); all main claims still hold |
 | 4 | Second dataset (How2Sign, ASL) | One dataset only | planned |
 | 5 | Human check of question/negation by an ISL interpreter | Automatic grammar labels | planned |
 
@@ -145,7 +145,7 @@ The text, tables, numbers and figures are the same as in the previous version.
 
 **Phase 2 rewrite of the abstract (8 Dec):** IEEE Access allows at most about 250 words, and the old abstract had about 420. The new one (243 words) keeps only the headline numbers:
 - the three seed-robust gains: 2× speed (18 of 18 pairs), negation, and meaning (BERTScore);
-- the ISLiM-split result (4.88 vs 4.04), and that most of the gap to 5.85 comes from their split and text cleaning;
+- the ISLiM-split result (4.82 vs 4.11, two seeds each), and that most of the gap to 5.85 comes from their split and text cleaning;
 - the honest limit (no larger gain on naturally fast clips);
 - streaming (boundary F1) and speed on a laptop.
 
@@ -371,23 +371,25 @@ Single-seed details (region ablation, gate vs concat) moved out of the abstract;
 
 The intro sentence about "5.85" now also says it was measured on a per-clip split with simplified text.
 
-**Run 11 result (8 Dec), new Table "ISLiM split":** we trained our baseline and final model on *exactly* their split and text.
+**Runs 11 and 12 (8–9 Dec), Table "ISLiM split":** we trained our baseline and final model on *exactly* their split and text, twice each (seed 42 in run 11, seed 7 in run 12). The table shows the average of the two runs ± how much they differ.
 
 | | Normal speed | 2× speed | Drop at 2× |
 |---|---|---|---|
 | ISLiM (their paper) | 5.85 | – | – |
-| Our baseline (body + hands) | 4.04 | 2.86 | 29 % |
-| **Our final model (with face)** | **4.88** | **4.14** | **15 %** |
+| Our baseline (body + hands) | 4.11 ± 0.07 | 2.93 ± 0.07 | 29 % |
+| **Our final model (with face)** | **4.82 ± 0.07** | **4.07 ± 0.07** | **16 %** |
+
+Single runs: baseline 4.04 / 2.86 (seed 42) and 4.18 / 3.00 (seed 7); final model 4.88 / 4.14 (seed 42) and 4.75 / 4.00 (seed 7).
 
 What this tells us:
-1. **Most of the gap to ISLiM comes from how they test.** On our split we get 2.40; on theirs 4.88. About 1 point remains, possibly from their bigger encoder and their 10× longer training (200 vs 20 epochs).
-2. **The face helps a lot on this split:** +0.84 BLEU at normal speed and +1.29 at 2×, both p < 0.001. On our own split, the normal-speed gain was within run-to-run luck; here it is clear. A likely reason: in their split the test signers were also seen in training, so the model can use person-specific facial cues. That's why we say their split measures *in-domain* performance and ours measures *new recordings*.
-3. **Fast signing again:** the baseline loses 29 % at 2×, our model only 15 %.
-4. **Negation:** 57 % vs 55 % at normal speed, 59 % vs 52 % at 2×. Question recall can't be measured, because their simplified text has no "?".
-5. **Meaning (BERTScore):** our final model 18.74 vs baseline 15.98 (normal speed), 17.47 vs 14.76 (2×), both p < 0.001. (These numbers are lower than on our split because the simplified text without punctuation changes this score; compare models only within one split.)
+1. **Most of the gap to ISLiM comes from how they test.** On our split we get 2.40; on theirs 4.82 (average of two runs). About 1 point remains, possibly from their bigger encoder and their 10× longer training (200 vs 20 epochs).
+2. **The face helps a lot on this split:** we compared every face run with every baseline run (2 × 2 = 4 pairs, at two speeds = 8 tests). The face wins all 8, each with p < 0.001: +0.57 to +0.84 BLEU at normal speed and +0.99 to +1.29 at 2×. On our own split, the normal-speed gain was within run-to-run luck; here it is clear. A likely reason: in their split the test signers were also seen in training, so the model can use person-specific facial cues. That's why we say their split measures *in-domain* performance and ours measures *new recordings*.
+3. **Fast signing again:** the baseline loses 29 % at 2×, our model only 16 %.
+4. **Negation:** 57 % vs 54 % at normal speed, 56 % vs 52 % at 2× (averages of two runs). Question recall can't be measured, because their simplified text has no "?".
+5. **Meaning (BERTScore):** our final model 18.58 vs baseline 16.40 (normal speed), 17.42 vs 15.02 (2×); the face wins all 8 run pairings, each p < 0.001. (These numbers are lower than on our split because the simplified text without punctuation changes this score; compare models only within one split.)
 6. **A side note:** both models write the word "person" about twice as often as the references do. It's a cheap way to score points on simplified text; we mention it so readers know.
 
-**Weakness:** only one run (seed) per model on this split. The gap (0.84) is much bigger than our usual run-to-run variation (about 0.3), which makes it convincing, but a reviewer may still ask for more seeds.
+**Weakness:** two runs (seeds) per model on this split, against three on our own split. Run 12 removed the bigger worry (one run only): the second runs landed within 0.15 BLEU of the first, and every face run beats every baseline run. A reviewer could still ask for a third seed, but the result no longer rests on one lucky run.
 
 **Why we did it:** without this, a reviewer sees "2.3 vs 5.85" and concludes our model is worse. With it, the reader sees that the two numbers measure different things.
 
@@ -503,7 +505,7 @@ Journals expect a Discussion that interprets the results instead of only listing
 
 **Weaknesses (and plan)**
 
-1. Low absolute BLEU (about 2 on our strict split; 4.88 on ISLiM's split vs their 5.85) → not claiming state of the art; the ISLiM comparison shows most of the gap comes from the split and text cleaning.
+1. Low absolute BLEU (about 2 on our strict split; 4.82 on ISLiM's split vs their 5.85) → not claiming state of the art; the ISLiM comparison shows most of the gap comes from the split and text cleaning.
 2. Our own video-disjoint split → add the official WSLP split.
 3. Few seeds for some ablations → main models now have 3 seeds each (done 8 Dec); single-region ablations and the ISLiM-split runs still have 1.
 7. **New (8 Dec):** the speed claim holds for frame-dropping, but not (yet) for natural fast signing → wording narrowed; a test set of real fast signing is future work.
@@ -527,6 +529,7 @@ _Add one line every time the phase 2 paper changes: date, what changed, why._
 - **8 Dec 2026 (night):** BERTScore (meaning-based score) added to Metrics, Main Result (iv) and the ISLiM section. The final model wins at 2× in all 9 seed pairs; on ISLiM's split +2.8 (p < 0.001). COMET deliberately not used (needs a text source). New code: `islt/semantic.py`.
 - **8 Dec 2026 (night, 2):** journal-length content: abstract shortened to 243 words (IEEE Access limit ~250); comparison table of related systems (Table 1); 5th contribution (evaluation study); new Discussion section; data paragraph corrected (126,846 clips have a sentence, not 127,237) and split sizes added. Next: move everything into the IEEE Access template once downloaded.
 - **8 Dec 2026 (night, 3):** paper moved into the official IEEE Access template (`paper_phase2_access.tex`, 10 pages). TODOs for the team: funding footnote and author biographies.
+- **9 Dec 2026:** run 12 (second seeds, seed 7, on ISLiM's split) added. Table "ISLiM split" now shows the mean ± std of two seeds (B0 4.11, F-MBH 4.82); the face wins all 8 seed-pair tests on BLEU-4 and all 8 on BERTScore (p < 0.001). Abstract, ISLiM section, related-systems table, Discussion and Conclusion updated. Files: `runs_v2/significance_islim_2x2.json`, `significance_bertscore_islim_2x2.json`.
 
 ## Phase 1 history (for reference)
 
