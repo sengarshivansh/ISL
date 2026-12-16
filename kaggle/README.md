@@ -14,4 +14,10 @@
    - For the next session, also add **this notebook's previous version** as an input, then commit again. Finished models are skipped, and the current model resumes from its last epoch.
 4. **Results.** Download `runs/` from the last version's Output tab into `ISL/runs/` on the Mac. Then run `python -m islt.report runs`.
 
+5. **Demo export** (for the presentation demo, `app/replay.py`).
+   - Import `kaggle/3_demo_export.ipynb`. Accelerator **None**, Internet **On**.
+   - Add Input → Your Work: the **step-1 notebook** and the **step-2 training notebook**.
+   - **Save Version → Save & Run All (Commit)** (about 10 minutes).
+   - Output tab → download `demo/demo_clips.npz` and `demo/B0_body_hands_best.pt` into `ISL/demo/data/` on the Mac.
+
 Order: baseline (`B0_body_hands`), then `FaST` (these two give the main result), then the 7 ablations, the boundary detector and the streaming evaluation.

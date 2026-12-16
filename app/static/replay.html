@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaST-ISL demo</title>
+<link rel="stylesheet" href="/static/replay.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>FaST-ISL</h1>
+    <p>Face-aware, Speed-robust, Streaming translation of Indian Sign Language (ISL) into English text and speech</p>
+  </div>
+  <div class="status" id="status">loading…</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="live">1 · Live demo on test clips</button>
+  <button class="tab" data-tab="stream">2 · Continuous signing</button>
+  <button class="tab" data-tab="proof">3 · Behind the scenes</button>
+</nav>
+
+<main>
+  <!-- ============ 1. live demo ============ -->
+  <section class="panel active" id="live">
+    <div class="intro">
+      Each clip is a real sentence from the iSign <b>test set</b>: videos the models never saw while training.
+      We only have the signer's <b>keypoints</b> (body, hands and face points found by MediaPipe), so the signer is drawn as a stick figure.
+      When you pick a clip, <b>both trained models translate it now, on this laptop</b>.
+    </div>
+    <div class="live-grid">
+      <aside class="picker" id="picker"></aside>
+      <div class="stage-col">
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Signing speed">
+            <button data-speed="1" class="on">Normal speed (1×)</button>
+            <button data-speed="2">Twice as fast (2×)</button>
+          </div>
+          <button id="replay" class="btn" disabled>▶ Replay</button>
+          <label class="check"><input type="checkbox" id="speak" checked> Speak the result</label>
+        </div>
+        <div class="stage"><canvas id="canvas" width="640" height="480"></canvas>
+          <div class="stage-msg" id="stageMsg">Pick a clip on the left</div>
+          <div class="clock" id="clock"></div>
+        </div>
+        <div class="gate" id="gateBox" hidden>
+          <div class="gate-head"><b>Face gate</b> <span>how much face information the F-MBH model lets in, frame by frame (0 = closed, 1 = fully open)</span></div>
+          <svg id="gate" viewBox="0 0 640 70" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+      <div class="results" id="results">
+        <div class="card ref"><div class="card-h">Correct English (reference)</div><div class="txt" id="refText">–</div></div>
+        <div class="card m b0"><div class="card-h"><i></i><span id="b0Label">Baseline B0</span></div><div class="txt" id="b0Text">–</div><div class="meta" id="b0Meta"></div></div>
+        <div class="card m fmbh"><div class="card-h"><i></i><span id="fmbhLabel">FaST-ISL F-MBH</span></div><div class="txt" id="fmbhText">–</div><div class="meta" id="fmbhMeta"></div></div>
+        <p class="small">chrF (character F-score) compares the output with the reference letter by letter, 0–100: higher is closer.
+          "Same as Kaggle" means the live output on this laptop is identical to the one saved when the model was evaluated on Kaggle's GPU (graphics processing unit).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. continuous signing ============ -->
+  <section class="panel" id="stream">
+    <div class="intro">
+      Real signers do not stop between sentences. Here six consecutive sentences from one news video are joined into one continuous stream.
+      The <b>learned boundary detector</b> (a small GRU, gated recurrent unit, network) decides where each sentence ends, and each piece is translated as soon as it is cut.
+    </div>
+    <div class="controls">
+      <select id="streamPick"></select>
+      <div class="seg" role="group" aria-label="Stream speed">
+        <button data-sspeed="1" class="on">1×</button><button data-sspeed="2">2×</button>
+      </div>
+      <button id="streamGo" class="btn">▶ Play stream</button>
+      <span class="small" id="streamInfo"></span>
+    </div>
+    <div class="stream-grid">
+      <div>
+        <div class="stage"><canvas id="scanvas" width="640" height="480"></canvas><div class="stage-msg" id="sMsg">Press “Play stream”</div><div class="clock" id="sclock"></div></div>
+        <svg id="timeline" viewBox="0 0 640 76"></svg>
+        <div class="legend-row"><span><i class="sw gold"></i>true sentence</span><span><i class="sw cut"></i>cut made by the detector</span><span><i class="sw head"></i>now</span></div>
+      </div>
+      <ol class="captions" id="captions"><li class="hint">Captions appear here as each sentence is cut.</li></ol>
+    </div>
+  </section>
+
+  <!-- ============ 3. behind the scenes ============ -->
+  <section class="panel" id="proof">
+    <div class="intro">Everything below is read live from the files our training runs produced (logs, saved predictions, test scores) and from the project's Git history.</div>
+    <div class="kpis" id="kpis"></div>
+    <div class="two">
+      <div class="box">
+        <h3>Training: validation score per epoch</h3>
+        <p class="small">BLEU-4 (Bilingual Evaluation Understudy, 1- to 4-word overlap with the reference) on the validation set after each pass over the training data. One epoch ≈ 23 minutes on a Kaggle T4 GPU.</p>
+        <div id="curve"></div>
+      </div>
+      <div class="box">
+        <h3>Re-check a reported score now</h3>
+        <p class="small">Recomputes the test score from the saved list of 5,325 predictions and compares it with the number in the paper's results file.</p>
+        <div class="controls"><select id="rcRun"></select>
+          <div class="seg" role="group"><button data-rc="1" class="on">1×</button><button data-rc="2">2×</button></div>
+          <button class="btn" id="rcGo">Recompute</button></div>
+        <div id="rcOut" class="rc"></div>
+        <h3 class="mt">Runs on a laptop</h3>
+        <div id="bench" class="small"></div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>All trained models</h3>
+      <p class="small">Our split: 5,325 test sentences from videos never used in training. The ISLiM rows use the split released by the ISLiM paper (6,304 test sentences), to compare with their published 5.85 BLEU-4.</p>
+      <div class="table-wrap"><table id="runsTable"></table></div>
+    </div>
+    <div class="two">
+      <div class="box"><h3>Is the gain real? Paired significance tests</h3><div id="sig" class="small"></div></div>
+      <div class="box"><h3>Work history (Git commits)</h3><ol id="commits" class="commits"></ol></div>
+    </div>
+  </section>
+</main>
+<script src="/static/replay.js"></script>
+</body>
+</html>
