@@ -54,7 +54,8 @@
         <div class="card m b0"><div class="card-h"><i></i><span id="b0Label">Baseline B0</span></div><div class="txt" id="b0Text">–</div><div class="meta" id="b0Meta"></div></div>
         <div class="card m fmbh"><div class="card-h"><i></i><span id="fmbhLabel">FaST-ISL F-MBH</span></div><div class="txt" id="fmbhText">–</div><div class="meta" id="fmbhMeta"></div></div>
         <p class="small">chrF (character F-score) compares the output with the reference letter by letter, 0–100: higher is closer.
-          "Same as Kaggle" means the live output on this laptop is identical to the one saved when the model was evaluated on Kaggle's GPU (graphics processing unit).</p>
+          "Same as the Kaggle test run" means the sentence translated now on this laptop is identical to the one saved when the model was tested on Kaggle.
+          In a few clips one or two words differ, because on Kaggle clips were translated in padded batches and here each sentence is translated on its own, as in live use.</p>
       </div>
     </div>
   </section>
@@ -62,7 +63,7 @@
   <!-- ============ 2. continuous signing ============ -->
   <section class="panel" id="stream">
     <div class="intro">
-      Real signers do not stop between sentences. Here six consecutive sentences from one news video are joined into one continuous stream.
+      Real signers do not stop between sentences. Here six consecutive sentences from one news video (about dance bar rules in Mumbai) are joined into one continuous stream.
       The <b>learned boundary detector</b> (a small GRU, gated recurrent unit, network) decides where each sentence ends, and each piece is translated as soon as it is cut.
     </div>
     <div class="controls">

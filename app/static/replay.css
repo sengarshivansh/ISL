@@ -110,3 +110,4 @@ tr.base td:first-child { color: var(--b0); font-weight: 600; }
 .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: 4px; margin-right: 6px; }
 .tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; z-index: 10; display: none; }
 [hidden] { display: none !important; }
+.note { flex-basis: 100%; font-size: 12px; color: var(--muted); margin-top: 2px; }

@@ -1,21 +1,76 @@
 {
-  "about": "Test-set clips for the replay demo (app/replay.py). Every clip is from the video-level test split: the model never saw these videos in training. Chosen from the saved test predictions of B0_body_hands and F_mouth_brows_head (seed 42). The 'failures' group is there on purpose: most test sentences are translated only partly right (BLEU-4 ~2.4 on this split).",
-  "groups": [
-    {"id": "good", "title": "Translated well", "note": "Sentences the face model gets right or nearly right at both speeds.",
-     "uids": ["9e2c92e2b0b0-73", "533abb879383-156", "QXsIVtanWdw--5", "lvrB6UKR190--9", "ejM7er2ftuk--8",
-              "naR0y2oZYmY--6", "jLwvQ4URDFY--33", "LvHU4gwBmjI--4", "8tEMCGXRFjw--47"]},
-    {"id": "fast", "title": "Fast signing (2x)", "note": "At double speed the baseline (no face) breaks down, the face model holds.",
-     "uids": ["831fec5793da-17", "PGH5lF7IXY8--17", "lGoFzpbt3gs--9", "4KcrnKcjoSE--4", "C7lS5d47tVY--6",
-              "PSUME_70xMs--11", "lGoFzpbt3gs--39"]},
-    {"id": "negation", "title": "Negation (not / never)", "note": "The face model keeps the negation; the baseline often loses it, most of all at 2x.",
-     "uids": ["Dcm305L3hUs--21", "MKz__7rdS8c--40", "F5JId1oMCYQ--2", "t9fu-yp17W0--7", "aaJqJ3qOaMY--13",
-              "Ovd14oplc_E--26", "tiIHTomoVFs--15"]},
-    {"id": "failures", "title": "Honest failures", "note": "Typical errors: wrong numbers ('Page number 76'), wrong names or facts, fluent but unrelated sentences.",
-     "uids": ["9e2c92e2b0b0-0", "817976f7db2d-4", "O8V8kz6JcFs--133", "DmtOIBYx4II--0", "MZ2r0E2yXBU--5",
-              "t8f_wrsTr4c--3"]}
-  ],
-  "streams": [
-    {"id": "np5LQA2Q0Vs", "title": "Helicopter rescue (news)", "uids": ["np5LQA2Q0Vs--0", "np5LQA2Q0Vs--1", "np5LQA2Q0Vs--2", "np5LQA2Q0Vs--3", "np5LQA2Q0Vs--4", "np5LQA2Q0Vs--5"]},
-    {"id": "PSUME_70xMs", "title": "Dance bar rules (news)", "uids": ["PSUME_70xMs--0", "PSUME_70xMs--1", "PSUME_70xMs--2", "PSUME_70xMs--3", "PSUME_70xMs--4", "PSUME_70xMs--5"]}
-  ]
+ "about": "Test-set clips for the replay demo (app/replay.py). Every clip is from the video-level test split: the model never saw these videos in training. Chosen from the saved test predictions of B0_body_hands and F_mouth_brows_head (seed 42). The 'failures' group is there on purpose: most test sentences are translated only partly right (BLEU-4 ~2.4 on this split).",
+ "groups": [
+  {
+   "id": "good",
+   "title": "Translated well",
+   "note": "Sentences the face model gets right or nearly right (most of them at both speeds).",
+   "uids": [
+    "9e2c92e2b0b0-73",
+    "533abb879383-156",
+    "QXsIVtanWdw--5",
+    "lvrB6UKR190--9",
+    "ejM7er2ftuk--8",
+    "naR0y2oZYmY--6",
+    "LvHU4gwBmjI--4",
+    "8tEMCGXRFjw--47"
+   ]
+  },
+  {
+   "id": "fast",
+   "title": "Fast signing (2x)",
+   "note": "At double speed the baseline (no face) breaks down, the face model holds.",
+   "uids": [
+    "831fec5793da-17",
+    "PGH5lF7IXY8--17",
+    "lGoFzpbt3gs--9",
+    "4KcrnKcjoSE--4",
+    "C7lS5d47tVY--6",
+    "PSUME_70xMs--11",
+    "lGoFzpbt3gs--39"
+   ]
+  },
+  {
+   "id": "negation",
+   "title": "Negation (not / never)",
+   "note": "The face model keeps the negation; the baseline often loses it, most of all at 2x.",
+   "uids": [
+    "Dcm305L3hUs--21",
+    "MKz__7rdS8c--40",
+    "F5JId1oMCYQ--2",
+    "t9fu-yp17W0--7",
+    "aaJqJ3qOaMY--13",
+    "Ovd14oplc_E--26",
+    "tiIHTomoVFs--15"
+   ]
+  },
+  {
+   "id": "failures",
+   "title": "Honest failures",
+   "note": "Typical errors: wrong numbers ('Page number 76'), wrong names or facts, fluent but unrelated sentences.",
+   "uids": [
+    "9e2c92e2b0b0-0",
+    "817976f7db2d-4",
+    "O8V8kz6JcFs--133",
+    "DmtOIBYx4II--0",
+    "MZ2r0E2yXBU--5",
+    "t8f_wrsTr4c--3",
+    "jLwvQ4URDFY--33"
+   ]
+  }
+ ],
+ "streams": [
+  {
+   "id": "PSUME_70xMs",
+   "title": "Dance bar rules (news)",
+   "uids": [
+    "PSUME_70xMs--0",
+    "PSUME_70xMs--1",
+    "PSUME_70xMs--2",
+    "PSUME_70xMs--3",
+    "PSUME_70xMs--4",
+    "PSUME_70xMs--5"
+   ]
+  }
+ ]
 }

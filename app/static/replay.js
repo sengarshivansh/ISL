@@ -174,20 +174,24 @@ function show(c, isReplay) {
 function fillModel(k, m, c) {
   const t = $(k + "Text"), meta = $(k + "Meta");
   t.className = "txt";
-  if (!m || !m.available) {
-    t.className = "txt pending";
-    t.textContent = m && m.saved ? `(model file not on this laptop) saved Kaggle output: “${m.saved}”` : "model file not on this laptop";
-    meta.innerHTML = "";
-    return;
-  }
-  t.textContent = m.text;
   const tags = [];
-  if (m.chrf !== null) tags.push(`<span class="tag">chrF ${m.chrf.toFixed(1)}</span>`);
-  tags.push(`<span class="tag">${m.ms} ms on the laptop CPU</span>`);
-  if (m.saved !== null && m.saved !== undefined)
-    tags.push(m.matches_saved ? '<span class="tag ok">✓ same as Kaggle</span>' : `<span class="tag" title="saved: ${esc(m.saved)}">differs from Kaggle run</span>`);
+  if (!m || !m.available) {
+    if (!m || !m.saved) { t.className = "txt pending"; t.textContent = "model file not on this laptop"; meta.innerHTML = ""; return; }
+    // no model file here: show the translation saved when this model was evaluated on Kaggle
+    t.textContent = m.saved;
+    if (m.chrf !== null && m.chrf !== undefined) tags.push(`<span class="tag">chrF ${m.chrf.toFixed(1)}</span>`);
+    tags.push('<span class="tag">saved output from the Kaggle test run</span>');
+  } else {
+    t.textContent = m.text;
+    if (m.chrf !== null) tags.push(`<span class="tag">chrF ${m.chrf.toFixed(1)}</span>`);
+    tags.push(`<span class="tag">translated now: ${m.ms} ms on the laptop CPU</span>`);
+    if (m.saved !== null && m.saved !== undefined && m.matches_saved) tags.push('<span class="tag ok">✓ same as the Kaggle test run</span>');
+  }
   if (c.tags.negation) tags.push(m.negation ? '<span class="tag ok">keeps the negation</span>' : '<span class="tag bad">negation lost</span>');
-  meta.innerHTML = tags.join("");
+  let html = tags.join("");
+  if (m.available && m.saved && !m.matches_saved)
+    html += `<div class="note">Kaggle test run (clips translated in batches): “${esc(m.saved)}”</div>`;
+  meta.innerHTML = html;
 }
 
 // gate strip: one bar per frame, axis 0..1

@@ -117,7 +117,9 @@ def run_models(x: np.ndarray, ref: str, uid: str | None, speed: float) -> dict:
         tr = translator(key)
         saved = saved_predictions(run, speed).get(uid, (None, None))[1] if uid else None
         if tr is None:
-            out[key] = {"label": label, "available": False, "saved": saved}
+            out[key] = {"label": label, "available": False, "saved": saved,
+                        "chrf": chrf(saved, ref) if (saved and ref) else None,
+                        "negation": nonmanual_tags(saved)["negation"] if saved else False}
             continue
         text, ms = tr.translate(x)
         res = {"label": label, "available": True, "text": text, "ms": round(ms),
