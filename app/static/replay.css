@@ -111,3 +111,6 @@ tr.base td:first-child { color: var(--b0); font-weight: 600; }
 .tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; z-index: 10; display: none; }
 [hidden] { display: none !important; }
 .note { flex-basis: 100%; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.live-link { display: inline-block; margin-top: 4px; font-weight: 600; color: var(--ink); text-decoration: none;
+  border: 1px solid currentColor; border-radius: 999px; padding: 3px 12px; }

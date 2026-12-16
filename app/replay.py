@@ -156,6 +156,7 @@ def status():
     return {"clips": len(clips()), "clips_file": str(CLIPS_NPZ),
             "models": {k: {"label": v[0], "ready": v[1].exists()} for k, v in MODELS.items()},
             "boundary": BOUNDARY.exists(),
+            "live_port": int(os.environ.get("LIVE_PORT", 8000)),
             "face_used": sorted(set(FACE_REGIONS["mouth"]) | set(FACE_REGIONS["eyebrows"]))}
 
 

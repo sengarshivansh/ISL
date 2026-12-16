@@ -26,6 +26,7 @@ document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () 
 
 // ---------------------------------------------------------------- status
 fetch("/api/status").then((r) => r.json()).then((s) => {
+  $("liveLink").href = `${location.protocol}//${location.hostname}:${s.live_port || 8000}/`;
   FACE_USED = new Set(s.face_used);
   const m = s.models;
   const ok = (b) => b ? '<b class="ok">ready</b>' : '<b class="bad">missing</b>';

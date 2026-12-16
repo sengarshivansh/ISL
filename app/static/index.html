@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FaST-ISL · Sign to Speech</title>
+<title>FaST-ISL · Live camera</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -11,48 +11,76 @@
   <div class="brand">
     <span class="logo" aria-hidden="true">✋</span>
     <div>
-      <h1>FaST-ISL</h1>
-      <p>Continuous Indian Sign Language → English text and voice</p>
+      <h1>FaST-ISL · Live camera</h1>
+      <p>Your signing → body, hand and face keypoints → sentence detection → (experimental) English</p>
     </div>
   </div>
-  <div id="pill" class="pill idle">Idle</div>
+  <div class="top-right">
+    <a id="replayLink" class="ghost link" href="#">Replay demo on test clips →</a>
+    <div id="pill" class="pill idle">Idle</div>
+  </div>
 </header>
 
 <div id="banner" class="banner" hidden>
-  <strong>Demo mode.</strong> No trained model is loaded, so sentences are detected and timed but
-  not translated yet. Start the server with <code>ISL_CHECKPOINT=runs/FaST/best.pt</code> once training is done.
+  <strong>No trained model found.</strong> Tracking and sentence detection work; translation is off.
 </div>
 
 <nav class="tabs" role="tablist">
   <button class="tab active" data-tab="live" role="tab">Live camera</button>
-  <button class="tab" data-tab="upload" role="tab">Upload video</button>
+  <button class="tab" data-tab="upload" role="tab">Upload a video</button>
   <button class="tab" data-tab="about" role="tab">How it works</button>
 </nav>
 
 <main>
   <section id="live" class="panel active">
     <div class="grid">
-      <div class="stage">
-        <video id="cam" autoplay playsinline muted></video>
-        <canvas id="overlay"></canvas>
-        <div class="stage-empty" id="stageEmpty">
-          <p>Your camera stays on this computer. Only landmarks are processed.</p>
-          <button id="startBtn" class="primary">Start camera</button>
+      <div class="col">
+        <div class="stage">
+          <video id="cam" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="stage-empty" id="stageEmpty">
+            <p>The camera stays on this laptop. Only keypoints are used.</p>
+            <button id="startBtn" class="primary">Start camera</button>
+          </div>
+          <div class="chips" id="chips">
+            <span data-part="body">Body</span><span data-part="face">Face</span>
+            <span data-part="left_hand">Left hand</span><span data-part="right_hand">Right hand</span>
+          </div>
+          <div class="meter" title="hand motion"><div id="energy"></div></div>
         </div>
-        <div class="meter"><div id="energy"></div></div>
+        <div class="model-view">
+          <canvas id="modelView" width="360" height="300"></canvas>
+          <div class="mv-text">
+            <h3>What the model reads</h3>
+            <p>The same keypoints, centred on the shoulders and scaled by shoulder width, exactly as in
+              training. <span class="dot used"></span> mouth and eyebrow points used by the final model;
+              <span class="dot"></span> other face points. This is the same format as the iSign test clips
+              in the replay demo.</p>
+          </div>
+        </div>
       </div>
       <aside class="side">
+        <div class="mode">
+          <label class="switch"><input type="checkbox" id="translateToggle">
+            <span>Translate sentences <em>(experimental)</em></span></label>
+          <p class="mode-note" id="modeNote">Tracking only: every sentence you sign is detected and timed.
+            Switch on translation to send each sentence to the model.</p>
+        </div>
         <div class="side-head">
-          <h2>Transcript</h2>
+          <h2>Sentences</h2>
           <label class="toggle"><input type="checkbox" id="speak" checked> Speak aloud</label>
         </div>
-        <ol id="transcript" class="transcript"><li class="hint">Sign a sentence, then pause briefly. The sentence appears here.</li></ol>
+        <ol id="transcript" class="transcript"><li class="hint">Sign a sentence, then pause or carry on. Each detected sentence appears here.</li></ol>
         <div class="stats">
-          <div><span id="fps">–</span><small>fps</small></div>
+          <div><span id="fps">–</span><small>frames/s</small></div>
+          <div><span id="trk">–</span><small>ms tracking</small></div>
           <div><span id="lat">–</span><small>ms model</small></div>
           <div><span id="count">0</span><small>sentences</small></div>
         </div>
-        <button id="stopBtn" class="ghost" disabled>Stop</button>
+        <div class="row">
+          <button id="resetBtn" class="ghost" disabled>Clear</button>
+          <button id="stopBtn" class="ghost" disabled>Stop camera</button>
+        </div>
       </aside>
     </div>
   </section>
@@ -60,8 +88,8 @@
   <section id="upload" class="panel">
     <div class="upload-box">
       <input type="file" id="file" accept="video/*">
-      <p>Choose a video of continuous signing. It is split into sentences at the signer's pauses
-        and each sentence is translated.</p>
+      <p>Choose a video of signing (for example one recorded earlier on this laptop). It is split into
+        sentences by the learned detector and every sentence is translated.</p>
       <button id="uploadBtn" class="primary" disabled>Translate video</button>
     </div>
     <ol id="vresult" class="transcript"></ol>
@@ -70,19 +98,21 @@
   <section id="about" class="panel">
     <ol class="pipeline">
       <li><b>Camera</b><span>10 frames per second</span></li>
-      <li><b>MediaPipe Holistic</b><span>body, both hands, 152 face points</span></li>
-      <li><b>Sentence detector</b><span>learned boundary model; works with fast signing and no pauses</span></li>
-      <li><b>FaST-ISL model</b><span>gated face stream + multi-rate encoder + T5</span></li>
+      <li><b>MediaPipe Holistic</b><span>body, both hands, 152 face points, converted to the training data's square units</span></li>
+      <li><b>Sentence detector</b><span>small learned model (0.39M parameters); works with fast signing and short pauses</span></li>
+      <li><b>FaST-ISL F-MBH</b><span>gated mouth / eyebrow / head stream + multi-rate encoder + T5</span></li>
       <li><b>English</b><span>text and speech</span></li>
     </ol>
     <div class="cards">
       <article><h3>Face-aware</h3><p>In ISL, raised eyebrows mark a question and a head shake marks a negation.
-        Most systems drop the face. FaST-ISL adds it through a learned gate that opens only when the face carries meaning.</p></article>
+        A learned gate decides, frame by frame, how much mouth, eyebrow and head information to use.</p></article>
       <article><h3>Speed-robust</h3><p>People sign at different speeds. The model is trained on clips replayed
         between 0.5× and 2× speed and sees motion at several time scales at once.</p></article>
-      <article><h3>Streaming</h3><p>No buttons between sentences: the system finds sentence ends
-        in live signing, so each sentence is translated as soon as you finish it. A small learned
-        detector finds sentence ends even when you sign fast or do not pause at all.</p></article>
+      <article><h3>Streaming</h3><p>No buttons between sentences: the detector finds sentence ends in
+        continuous signing, so each sentence is handled as soon as it is finished.</p></article>
+      <article><h3>Honest limits</h3><p>The translator learned from iSign's news-style videos. A new signer,
+        camera and room is far from that, so live translation is unreliable. The replay demo shows the
+        model on real unseen test clips.</p></article>
     </div>
   </section>
 </main>

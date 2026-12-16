@@ -40,16 +40,28 @@ tests/           unit tests (python -m pytest)
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest                                   # 17 tests
+.venv/bin/python -m pytest                                   # 23 tests
 .venv/bin/python -m islt.train --config configs/synthetic.yaml   # pipeline check on toy data (~5 min)
 .venv/bin/python -m app.server                               # demo at http://localhost:8000
 ```
 
-The demo runs before any model is trained. In that mode it detects and times each sentence but does not translate it. After training, run it with the real model:
+The live demo picks up `runs/runs_v2/F_mouth_brows_head/best.pt` and `runs/runs_v2/boundary/boundary.pt` when they exist (override with `ISL_CHECKPOINT` / `ISL_BOUNDARY`); without a checkpoint it only tracks and detects sentences.
+
+## Both demos with one command
 
 ```bash
-ISL_CHECKPOINT=runs/FaST/best.pt ISL_BOUNDARY=runs/boundary/boundary.pt .venv/bin/python -m app.server
+./scripts/demo.sh        # replay demo http://localhost:8001 + live camera http://localhost:8000; Ctrl+C stops both
 ```
+
+## Live camera demo
+
+`app/server.py`: webcam → MediaPipe Holistic (about 20 ms per frame on an M3 CPU) → learned sentence-boundary detector → F-MBH → English text and speech. Shows the camera with keypoints, which body parts are detected, and "what the model reads" (the same keypoints centred on the shoulders and scaled by shoulder width, as in training).
+
+- **Tracking only (default):** every sentence is detected and timed. This is the reliable part live.
+- **Translate sentences (experimental):** switch on to translate each detected sentence. The model only saw iSign's news-style signers, so a new signer, camera and room gives unreliable sentences.
+- Live MediaPipe gives x / width and y / height; the iSign files are in square units, so `islt/holistic.py` rescales y by height / width (face width/height 0.60 raw on a 3:2 webcam video, 0.90 after, iSign 0.89).
+- Segments in which the hands hardly move (someone resting) are ignored (`looks_like_signing` in `app/server.py`).
+- "Upload a video" translates a recorded video. Shortcuts: `/#autostart` starts the camera, `/#autostart-translate` also switches translation on.
 
 ## Presentation demo (real test clips + behind the scenes)
 

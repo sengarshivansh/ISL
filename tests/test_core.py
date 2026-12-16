@@ -193,3 +193,33 @@ def test_islim_normaliser_and_splits(tmp_path):
     s = load_splits(p)
     assert s["test"] == [("v1-1", "c")] and len(s["train"]) == 1 and len(s["val"]) == 1
     assert load_splits(p, "text_original")["val"] == [("v2-0", "D.")]
+
+
+def test_square_units_and_draw_roundtrip():
+    """Live MediaPipe output (x / width, y / height) is converted to iSign's square units,
+    and vector_to_draw(..., y_scale=w/h) maps it back onto the camera image."""
+    from islt.holistic import to_square_units, vector_to_draw
+    v = np.random.default_rng(0).random(714).astype(np.float32)
+    sq = to_square_units(v, 1600, 900)
+    changed = np.nonzero(sq != v)[0]
+    assert len(changed) == 33 + 152 + 42                       # every y, nothing else
+    assert np.allclose(sq[1] / v[1], 900 / 1600) and sq[0] == v[0] and sq[3] == v[3]
+    back = vector_to_draw(sq, y_scale=1600 / 900)
+    assert np.allclose(back["pose"][0], v[[0, 1]], atol=1e-4)
+    assert np.allclose(back["right_hand"][0], v[[651, 652]], atol=1e-4)
+    assert np.array_equal(to_square_units(v, 500, 500), v)     # square frame: unchanged
+
+
+def test_live_signing_gate():
+    """The live demo ignores segments where the hands barely move (someone resting)."""
+    from app.server import looks_like_signing
+    t = 40
+    still = np.zeros((t, 714), np.float32)
+    still[:, :132] = np.tile(np.array([[0.5, 0.3, 0, 1]] * 33, np.float32).reshape(-1), (t, 1))
+    still[:, 11 * 4:11 * 4 + 2] = [0.6, 0.3]                  # left shoulder
+    still[:, 12 * 4:12 * 4 + 2] = [0.4, 0.3]                  # right shoulder (width 0.2)
+    still[:, 588:651] = np.tile(np.array([[0.5, 0.45, 0]] * 21, np.float32).reshape(-1), (t, 1))
+    moving = still.copy()
+    moving[:, 588:651:3] += (np.arange(t) % 2 * 0.05)[:, None]  # hand jumps 0.25 shoulder widths
+    assert not looks_like_signing(still)
+    assert looks_like_signing(moving)
