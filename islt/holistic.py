@@ -3,6 +3,13 @@ Live MediaPipe Holistic -> the same 714-value frame vector as the iSign shards.
 
 Frames must NOT be mirrored before detection: iSign's left/right hand labels come
 from un-mirrored video. Mirror only what you display.
+
+Units: MediaPipe returns x / image width and y / image height, so on a non-square frame
+one unit of x and one unit of y are different lengths. The iSign pose files are in
+square units (face width/height ~0.89 over the demo clips; raw MediaPipe on a 3:2
+webcam video gives 0.60, and 0.90 after the correction below). `HolisticExtractor`
+therefore rescales y by height/width, so live keypoints have the same geometry as the
+training data. Draw on the camera image with `vector_to_draw(v, y_scale=width/height)`.
 """
 from __future__ import annotations
 
@@ -26,6 +33,16 @@ def ensure_model(path: Path = DEFAULT_MODEL) -> Path:
     return path
 
 
+def to_square_units(v: np.ndarray, width: int, height: int) -> np.ndarray:
+    """Rescale y of every landmark by height/width (x stays in image-width units)."""
+    v = np.array(v, np.float32, copy=True)
+    if width and height and width != height:
+        k = height / width
+        v[1:132:4] *= k                      # pose: x, y, z, visibility
+        v[133:FEAT_DIM:3] *= k               # face + hands: x, y, z
+    return v
+
+
 def result_to_vector(result) -> np.ndarray:
     v = np.zeros(FEAT_DIM, np.float32)
     if result.pose_landmarks:
@@ -42,9 +59,14 @@ def result_to_vector(result) -> np.ndarray:
     return v
 
 
-def vector_to_draw(v: np.ndarray) -> dict[str, list]:
-    """Compact x, y lists for drawing an overlay in the browser."""
+def vector_to_draw(v: np.ndarray, y_scale: float = 1.0) -> dict[str, list]:
+    """Compact x, y lists for drawing an overlay in the browser. `y_scale` undoes
+    `to_square_units` (pass width/height) to draw on the camera image."""
     out = {}
+    if y_scale != 1.0:
+        v = np.array(v, np.float32, copy=True)
+        v[1:132:4] *= y_scale
+        v[133:FEAT_DIM:3] *= y_scale
     pose = v[:132].reshape(33, 4)[:, :2]
     if np.abs(pose).sum():
         out["pose"] = pose[:25].round(4).tolist()
@@ -59,7 +81,10 @@ def vector_to_draw(v: np.ndarray) -> dict[str, list]:
 
 
 class HolisticExtractor:
-    def __init__(self, model_path: Path | None = None):
+    """Call with an RGB frame -> (714,) vector in square units (see module docstring)."""
+
+    def __init__(self, model_path: Path | None = None, square: bool = True):
+        self.square = square
         from mediapipe.tasks.python import BaseOptions
         from mediapipe.tasks.python.vision import (HolisticLandmarker, HolisticLandmarkerOptions,
                                                    RunningMode)
@@ -74,7 +99,10 @@ class HolisticExtractor:
         ts_ms = max(int(ts_ms), self.last_ts + 1)  # VIDEO mode needs increasing timestamps
         self.last_ts = ts_ms
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb))
-        return result_to_vector(self.landmarker.detect_for_video(image, ts_ms))
+        v = result_to_vector(self.landmarker.detect_for_video(image, ts_ms))
+        if self.square:
+            v = to_square_units(v, rgb.shape[1], rgb.shape[0])
+        return v
 
     def close(self):
         self.landmarker.close()
