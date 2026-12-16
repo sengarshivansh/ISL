@@ -5,7 +5,7 @@ const COL = { b0: "#257de0", fmbh: "#f47230", gate: "#00b894" };
 const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [9, 10]];
 const HAND = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11],
   [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
-const ASPECT = 16 / 9;   // iSign keypoints are x/width, y/height of a landscape video
+const ASPECT = 1;   // iSign pose files are already in square units (face width/height ≈ 0.88 raw)
 let FACE_USED = new Set();
 let speed = 1, current = null, anim = null, reqId = 0;
 
